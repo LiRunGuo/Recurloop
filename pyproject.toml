@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unified-looped-transformers"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.5", "transformers>=4.50,<5", "tokenizers", "huggingface-hub<1", "safetensors", "numpy", "jinja2"]
+
+[project.optional-dependencies]
+grading = ["evalplus==0.3.1", "sympy"]
+
+[tool.setuptools.packages.find]
+include = ["ult*", "examples*", "evaluation*", "benchmarks*"]

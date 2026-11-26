@@ -1,0 +1,31 @@
+{
+  "scale": "1.3B",
+  "decode_steps": 128,
+  "results": {
+    "Standard": {
+      "ttft_ms": 111.4,
+      "decode_tps": 159.5,
+      "ratio_vs_std": 1.0
+    },
+    "Cached (2)": {
+      "ttft_ms": 217.3,
+      "decode_tps": 157.58,
+      "ratio_vs_std": 0.9879
+    },
+    "Cached (3)": {
+      "ttft_ms": 325.6,
+      "decode_tps": 157.6,
+      "ratio_vs_std": 0.988
+    },
+    "Full prefix (2)": {
+      "ttft_ms": 220.1,
+      "decode_tps": 148.13,
+      "ratio_vs_std": 0.9287
+    },
+    "Full prefix (3)": {
+      "ttft_ms": 329.9,
+      "decode_tps": 146.06,
+      "ratio_vs_std": 0.9157
+    }
+  }
+}

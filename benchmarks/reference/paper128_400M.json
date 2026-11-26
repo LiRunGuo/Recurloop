@@ -1,0 +1,31 @@
+{
+  "scale": "400M",
+  "decode_steps": 128,
+  "results": {
+    "Standard": {
+      "ttft_ms": 56.5,
+      "decode_tps": 389.69,
+      "ratio_vs_std": 1.0
+    },
+    "Cached (2)": {
+      "ttft_ms": 110.2,
+      "decode_tps": 380.87,
+      "ratio_vs_std": 0.9774
+    },
+    "Cached (3)": {
+      "ttft_ms": 164.3,
+      "decode_tps": 380.89,
+      "ratio_vs_std": 0.9774
+    },
+    "Full prefix (2)": {
+      "ttft_ms": 112.5,
+      "decode_tps": 354.2,
+      "ratio_vs_std": 0.9089
+    },
+    "Full prefix (3)": {
+      "ttft_ms": 168.5,
+      "decode_tps": 348.84,
+      "ratio_vs_std": 0.8952
+    }
+  }
+}
