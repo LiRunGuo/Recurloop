@@ -13,7 +13,7 @@ These are the scores reported in the paper. The 113M and 400M checkpoints use AI
 
 ## Generate
 
-Use a CUDA-enabled Linux environment with a BF16-capable GPU, PyTorch, Triton and FlashAttention 2. Install a FlashAttention build compatible with your PyTorch and CUDA versions, then install this checkout with `pip install -e .`. Sign in to Hugging Face with read access to the model and evaluation repositories. Model arguments also accept a local checkpoint directory.
+Use a CUDA-enabled Linux environment with a BF16-capable GPU, PyTorch, Triton and FlashAttention 2. Install a FlashAttention build compatible with your PyTorch and CUDA versions, then install this checkout with `pip install -e .`. Sign in to Hugging Face with read access to the model repository. Model arguments also accept a local checkpoint directory.
 
 ```bash
 python -m examples.generate --model zgcagi/ULT-113M \
@@ -24,7 +24,7 @@ The reference generator runs two passes at depth eight with a separate KV cache 
 
 ## Reproduce the experiments
 
-To check the reported 1.3B ten-task mean from archived verdicts, run `python -m evaluation.paper --suite public-base --scale 1.3B` in this checkout. The result rounds to **55.65%**. For fresh model runs, the [evaluation guide](evaluation/README.md) covers the main table and the ten-task public base-model comparison. The [Hugging Face results repository](https://huggingface.co/datasets/zgcagi/ULT-Evaluation) contains our per-question verdicts. Fresh runs and latency measurements require a local copy of the frozen paper inputs. [Release checks](provenance/README.md) report replay coverage and measured latency. Each exported checkpoint includes the original checkpoint SHA-256, the model and tokenizer SHA-256, training step and context length in `provenance.json`.
+To check the reported 1.3B ten-task mean from the bundled per-task counts, run `python -m evaluation.paper --suite public-base --scale 1.3B` in this checkout. The result rounds to **55.65%**. For fresh model runs, the [evaluation guide](evaluation/README.md) covers the main table and the ten-task public base-model comparison. Fresh runs and latency measurements require a local copy of the frozen paper inputs. [Release checks](provenance/README.md) report replay coverage and measured latency. Each exported checkpoint includes the original checkpoint SHA-256, the model and tokenizer SHA-256, training step and context length in `provenance.json`.
 
 ## Measure decoding speed
 

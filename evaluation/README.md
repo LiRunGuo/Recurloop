@@ -2,7 +2,7 @@
 
 ## Check the published numbers
 
-Run this on CPU to rebuild scores from the archived, audited question-level verdicts. The command verifies each verdict file's release checksum, unique question IDs and denominator. From a checkout, this CPU-only command requires Python and `huggingface-hub`.
+Use Python to recompute the published percentages and their arithmetic mean offline from [the per-task correct and total counts](paper_results.json). With a local verdict archive, pass `--data-dir PATH` to independently recount the underlying decisions.
 
 ```bash
 python -m evaluation.paper --suite public-base --scale 1.3B
@@ -11,7 +11,7 @@ python -m evaluation.paper --suite main --scale 113M
 
 ## Evaluate the weights
 
-Set `ULT_EVAL_DIR` to a local copy of the frozen paper inputs. The results repository contains only ULT verdicts. The commands below require the original prepared inputs, including the paper prompts, seeding metadata and validation slices.
+Set `ULT_EVAL_DIR` to a local copy of the frozen paper inputs. The commands below require the original prepared inputs, including the paper prompts, seeding metadata and validation slices.
 
 Use a Linux system with CUDA. The release was tested on an H100 with PyTorch 2.7.0a0 (NVIDIA 25.04), Transformers 4.52.3, FlashAttention 2.7.3, Triton 3.2.0 and Tokenizers 0.21.1. The `main` suite supports 113M, 400M, 766M and 1.3B. The `public-base` suite evaluates ULT-1.3B.
 

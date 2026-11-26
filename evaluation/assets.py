@@ -4,9 +4,7 @@ import hashlib
 import json
 from functools import lru_cache
 from pathlib import Path
-from huggingface_hub import hf_hub_download
 
-REPO = "zgcagi/ULT-Evaluation"
 REVISION = "a24438bcaa40c994ef7a09f0acf65aa8e9d0baad"
 SCALES = ("113M", "400M", "766M", "1.3B")
 
@@ -45,13 +43,8 @@ class Assets:
 
 
 class Verdicts(Assets):
-    """Resolve only release-owned verdict files and verify their pinned hashes."""
+    """Verify the archived local verdict files against their release hashes."""
 
-    def __init__(self, directory=None):
-        self.directory = Path(directory) if directory else None
+    def __init__(self, directory):
+        self.directory = Path(directory)
         self.manifest = json.loads(Path(__file__).with_name("verdicts.json").read_text())
-
-    def locate(self, name):
-        if self.directory:
-            return self.directory / name
-        return Path(hf_hub_download(REPO, name, repo_type="dataset", revision="450e11386d434c8c9a490e26c5307546c9d7edcc"))
