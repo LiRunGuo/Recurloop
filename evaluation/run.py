@@ -29,7 +29,7 @@ def main():
     parser.add_argument("--task", help="Omit to run all tasks in this suite")
     parser.add_argument("--model", help="Hub repository or local checkpoint directory")
     parser.add_argument("--revision")
-    parser.add_argument("--data-dir")
+    parser.add_argument("--data-dir", required=True, help="Local directory containing the frozen paper inputs")
     parser.add_argument("--output", type=Path, required=True, help="Resumable SQLite result file")
     parser.add_argument("--shard", default="0/1", help="Zero-based worker/total, e.g. 2/8")
     parser.add_argument("--limit", type=int, help="Smoke test with the first N cases of each task")

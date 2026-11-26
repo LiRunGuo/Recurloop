@@ -79,7 +79,7 @@ if __name__ == "__main__":
     parser.add_argument("--scale", choices=SCALES, required=True)
     parser.add_argument("--model")
     parser.add_argument("--revision")
-    parser.add_argument("--data-dir")
+    parser.add_argument("--data-dir", required=True, help="Local directory containing the frozen paper inputs")
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     run_scale(args.scale, args.model, args.revision, args.data_dir, args.output)

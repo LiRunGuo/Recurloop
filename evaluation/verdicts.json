@@ -1,0 +1,90 @@
+{
+  "verdicts/113M/gsm8k.jsonl.gz": {
+    "bytes": 3246,
+    "sha256": "27d3a61d6a5523a06fd7962874fcb5099cce75bf078902c686519a74c78dd14a"
+  },
+  "verdicts/113M/math500.jsonl.gz": {
+    "bytes": 1169,
+    "sha256": "7bdd4c50f5c8782f65b4a9b0c854709a6b48ac1cfeb74bfb9394792f214f92f1"
+  },
+  "verdicts/113M/humanevalplus.jsonl.gz": {
+    "bytes": 465,
+    "sha256": "28fd057f73ecda6b0f8ef1ed714446ecf1fb625bd2e2222344508faf758278e4"
+  },
+  "verdicts/113M/mbppplus.jsonl.gz": {
+    "bytes": 953,
+    "sha256": "1c42e8d7ba758a417a6dcd9d1b97e00e50fb704bec73aaa0879e3033d34bfbc0"
+  },
+  "verdicts/400M/gsm8k.jsonl.gz": {
+    "bytes": 3329,
+    "sha256": "f046bfc87d72625decd3463e7bc986ebe5df3ef00f9bde9d210abaa3f1894e5b"
+  },
+  "verdicts/400M/math500.jsonl.gz": {
+    "bytes": 1208,
+    "sha256": "5356f2642b8acba0e8be9c3dc397863e373c286385f9d743f0d1076a943785e1"
+  },
+  "verdicts/400M/humanevalplus.jsonl.gz": {
+    "bytes": 471,
+    "sha256": "e667628ff4429350aa4ad8600a0ad1ef885a8273234342dd2ed90424ca5451bd"
+  },
+  "verdicts/400M/mbppplus.jsonl.gz": {
+    "bytes": 963,
+    "sha256": "35baa8f332958b19d52da686ee51c5e69d4af60aa92a56cf28bf1503f9efae93"
+  },
+  "verdicts/766M/gsm8k.jsonl.gz": {
+    "bytes": 3311,
+    "sha256": "df669a86bfd84f01b4d73b626bcc40c2c33d161d99f53bb8c852b992798acfd0"
+  },
+  "verdicts/766M/math500.jsonl.gz": {
+    "bytes": 1222,
+    "sha256": "03d5d9229e9482bd7f789c963a8b3aa060d3338457a6ef681eb7ec5d0d9d99ee"
+  },
+  "verdicts/766M/humanevalplus.jsonl.gz": {
+    "bytes": 477,
+    "sha256": "4f5b77da70ae24dc27bed969bb096079d127d748c5d1f770a8e7eaee1f9c610b"
+  },
+  "verdicts/766M/mbppplus.jsonl.gz": {
+    "bytes": 952,
+    "sha256": "644c891150b33c22b634936ef5e73b23bdfa3d05cb46ecd6d32af26b22448a00"
+  },
+  "verdicts/1.3B/gsm8k.jsonl.gz": {
+    "bytes": 3285,
+    "sha256": "2d9843e2c1bb54cc6ba3b712e1d584fe245572cfa621904dc551243486c9f21c"
+  },
+  "verdicts/1.3B/math500.jsonl.gz": {
+    "bytes": 1226,
+    "sha256": "ecf010cad02b6c9a1af0bd05d9a13e0b22b529f0c40e930e800d0b86a890a007"
+  },
+  "verdicts/1.3B/humanevalplus.jsonl.gz": {
+    "bytes": 475,
+    "sha256": "0ad509aa51a5d5d3a6293a4b60d8b56a4df774dcd83a0d95034f18fbf9b84d1b"
+  },
+  "verdicts/1.3B/mbppplus.jsonl.gz": {
+    "bytes": 960,
+    "sha256": "26a6d0e08fc2f5b9207f55351e6c41f092cf260e6b8fb2663e3ef18c4ff5500c"
+  },
+  "verdicts/1.3B/arc_challenge.jsonl.gz": {
+    "bytes": 2925,
+    "sha256": "077a9322743524649a9ade075024063ebfb773779828ef9c544091c2d02c390a"
+  },
+  "verdicts/1.3B/hellaswag.jsonl.gz": {
+    "bytes": 25167,
+    "sha256": "64c1c5a6cda25bc62fef8a881d07bcb58c9b3752a83e8a963114cae320d84ed9"
+  },
+  "verdicts/1.3B/winogrande.jsonl.gz": {
+    "bytes": 3161,
+    "sha256": "94678bdcbf3e037d34f90adb42c957437495fc8b518d6b0cd7332b32b3ba76dc"
+  },
+  "verdicts/1.3B/openbookqa.jsonl.gz": {
+    "bytes": 1234,
+    "sha256": "6effc89234b5402afd31d2a0211853909fefcd16e33e50ea90b6ef0bfd53ee83"
+  },
+  "verdicts/1.3B/bbh.jsonl.gz": {
+    "bytes": 16456,
+    "sha256": "4d69b19c9f681915ab4d737b54e001a2889e6020e6478780f5feef21eaaefbfa"
+  },
+  "verdicts/1.3B/gsm_symbolic.jsonl.gz": {
+    "bytes": 12672,
+    "sha256": "10bd99a6c11f621507795c17a8581746ba71cfe123c3330f71979c17d90a6a75"
+  }
+}

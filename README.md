@@ -24,12 +24,12 @@ The reference generator runs two passes at depth eight with a separate KV cache 
 
 ## Reproduce the experiments
 
-To check the reported 1.3B ten-task mean from archived verdicts, run `python -m evaluation.paper --suite public-base --scale 1.3B` in this checkout. The result rounds to **55.65%**. For fresh model runs, the [evaluation guide](evaluation/README.md) covers the main table and the ten-task public base-model comparison. The frozen evaluation inputs are versioned on [Hugging Face](https://huggingface.co/datasets/zgcagi/ULT-Evaluation). [Release checks](provenance/README.md) report replay coverage and measured latency. Each exported checkpoint includes the original checkpoint SHA-256, the model and tokenizer SHA-256, training step and context length in `provenance.json`.
+To check the reported 1.3B ten-task mean from archived verdicts, run `python -m evaluation.paper --suite public-base --scale 1.3B` in this checkout. The result rounds to **55.65%**. For fresh model runs, the [evaluation guide](evaluation/README.md) covers the main table and the ten-task public base-model comparison. The [Hugging Face results repository](https://huggingface.co/datasets/zgcagi/ULT-Evaluation) contains our per-question verdicts. Fresh runs and latency measurements require a local copy of the frozen paper inputs. [Release checks](provenance/README.md) report replay coverage and measured latency. Each exported checkpoint includes the original checkpoint SHA-256, the model and tokenizer SHA-256, training step and context length in `provenance.json`.
 
 ## Measure decoding speed
 
 ```bash
-python -m benchmarks.latency --scale 113M --output latency-113M.json
+python -m benchmarks.latency --scale 113M --data-dir "$ULT_EVAL_DIR" --output latency-113M.json
 ```
 
 The benchmark uses one H100, batch size one and 128 forced decode steps. Each of four fixed prompts gets one warmup and three timed repetitions. TTFT includes prefill and selection of the first token. Decode rate excludes prefill. Both columns report the median across the twelve measurements. The strategies are Standard, Cached (2), Cached (3), Full prefix (2), and Full prefix (3).

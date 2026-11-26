@@ -65,7 +65,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("files",nargs="+",type=Path)
     p.add_argument("--task",help="Score one task. The default requires the full suite.")
-    p.add_argument("--data-dir")
+    p.add_argument("--data-dir", required=True, help="Local directory containing the frozen paper inputs")
     p.add_argument("--image",default="ult-code-grader:1")
     p.add_argument("--output",type=Path)
     a=p.parse_args()
