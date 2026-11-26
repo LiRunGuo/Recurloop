@@ -168,7 +168,7 @@ class ULTForCausalLM(PreTrainedModel):
             x = block(x, freq, attend)
         return t.ln_f(x.sum(-2))
 
-    def forward(self, input_ids, passes=None, depth=None, update=0, rank=0, labels=None, **kwargs):
+    def forward(self, input_ids, passes=None, depth=None, update=0, rank=0, labels=None, initial_order=None, **kwargs):
         if input_ids.shape[1] > self.config.max_position_embeddings:
             raise ValueError("Input exceeds the checkpoint context length")
         mask = kwargs.get("attention_mask")
@@ -185,6 +185,8 @@ class ULTForCausalLM(PreTrainedModel):
         for k in range(passes):
             second = e if h is None else self.inject_feedback(e, F.pad(h[:, :-1], (0,0,1,0)), boundary)
             init = self.initial(e, update, k, rank)
+            if initial_order is not None:
+                init = init.index_select(0, torch.as_tensor(initial_order, device=init.device))
             h = self.trunk(torch.stack((e,second), -2), init, freq, depth)
         logits = (h @ self.base.lm_head.weight.T).float()
         loss = None if labels is None else F.cross_entropy(logits[:, :-1].flatten(0,1), labels[:, 1:].flatten())

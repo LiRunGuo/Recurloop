@@ -9,7 +9,7 @@ requires-python = ">=3.10"
 dependencies = ["torch>=2.5", "transformers>=4.50,<5", "tokenizers", "huggingface-hub<1", "safetensors", "numpy", "jinja2"]
 
 [project.optional-dependencies]
-grading = ["evalplus==0.3.1", "sympy"]
+grading = ["evalplus==0.3.1", "sympy==1.13.1", "lm-eval==0.4.3", "antlr4-python3-runtime==4.11.1"]
 
 [tool.setuptools.packages.find]
 include = ["ult*", "examples*", "evaluation*", "benchmarks*"]

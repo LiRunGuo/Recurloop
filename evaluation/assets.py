@@ -7,7 +7,7 @@ from pathlib import Path
 from huggingface_hub import hf_hub_download
 
 REPO = "zgcagi/ULT-Evaluation"
-REVISION = "f3ccaa05458ce95d2e543169122abd479afecf03"
+REVISION = "a24438bcaa40c994ef7a09f0acf65aa8e9d0baad"
 SCALES = ("113M", "400M", "766M", "1.3B")
 
 
