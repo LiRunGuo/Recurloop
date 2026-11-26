@@ -1,4 +1,5 @@
 from pathlib import Path
+import hashlib
 import json
 import torch
 from huggingface_hub import snapshot_download
@@ -7,14 +8,34 @@ from .configuration_ult import ULTConfig
 from .modeling_ult import ULTForCausalLM
 
 
+CHECKPOINTS = json.loads(Path(__file__).with_name("checkpoints.json").read_text())
+
+
+def digest(path):
+    checksum = hashlib.sha256()
+    with path.open("rb") as file:
+        for block in iter(lambda: file.read(8 << 20), b""):
+            checksum.update(block)
+    return checksum.hexdigest()
+
+
 def load_model(model_id, revision=None, device="cuda"):
     folder = Path(model_id)
+    entry = next((v for v in CHECKPOINTS.values() if v["repo"] == str(model_id)), None)
     if not folder.is_dir():
-        folder = Path(snapshot_download(model_id, revision=revision,
-            allow_patterns=["config.json","model*.safetensors","tokenizer.json","provenance.json"]))
+        revision = revision or (entry["revision"] if entry else None)
+        folder = Path(snapshot_download(model_id, revision=revision, allow_patterns=[
+            "config.json", "model.safetensors", "tokenizer.json", "provenance.json"]))
+    provenance = json.loads((folder / "provenance.json").read_text())
+    for filename, key in (("model.safetensors","model_sha256"), ("tokenizer.json","tokenizer_sha256")):
+        if digest(folder / filename) != provenance[key]:
+            raise ValueError(f"Integrity check failed for {filename}")
+    if entry and entry["model_sha256"] != provenance["model_sha256"]:
+        raise ValueError("Model parameters differ from the paper checkpoint")
     config = ULTConfig.from_pretrained(folder)
-    model = ULTForCausalLM.from_pretrained(folder,config=config,torch_dtype=torch.float32).to(device).eval()
-    return model, Tokenizer.from_file(str(folder / "tokenizer.json")), json.loads((folder/"provenance.json").read_text())
+    model = ULTForCausalLM.from_pretrained(folder, config=config, torch_dtype=torch.float32).to(device).eval()
+    tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
+    return model, tokenizer, provenance
 
 
 @torch.inference_mode()

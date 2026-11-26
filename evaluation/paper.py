@@ -2,7 +2,7 @@
 import argparse
 from statistics import mean
 from .assets import Assets, SCALES
-from .cases import COUNTS, MAIN
+from .tasks import COUNTS, MAIN
 import json
 
 

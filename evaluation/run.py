@@ -7,7 +7,8 @@ from pathlib import Path
 import sqlite3
 import torch
 from .assets import Assets, REVISION, SCALES
-from .cases import COUNTS, MAIN, predict
+from .cases import predict
+from .tasks import COUNTS, MAIN
 from ult.reference import ParallelKV
 from ult.runtime import load_model
 

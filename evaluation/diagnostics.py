@@ -25,7 +25,7 @@ def validation(model, data, scale):
 
 
 def qa(model, data, scale):
-    context = model.config.max_position_embeddings
+    context = 2048 if scale in ('113M','400M') else 8192
     historical = dict(data.rows("qa/updates-113M.jsonl.gz")) if scale == "113M" else None
     for row in data.rows("qa/groups.jsonl.gz"):
         def evaluate(row=row):

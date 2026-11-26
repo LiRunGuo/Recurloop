@@ -6,6 +6,7 @@ import torch
 from ult.fast_engine import FastULTEngine
 from ult.runtime import load_model
 from evaluation.assets import Assets, SCALES
+from evaluation.release import verify_model
 
 STRATEGIES = [
     ("Standard",        1, 1, False),
@@ -17,6 +18,7 @@ STRATEGIES = [
 
 def run_scale(scale, model_id, revision, data_dir, output, decode_steps=128):
     model, _, meta = load_model(model_id or "zgcagi/ULT-" + scale, revision)
+    verify_model(scale, meta)
     examples = list(Assets(data_dir).rows(f"speed/{scale}.jsonl.gz"))
     if len(examples) != 4:
         raise ValueError("Expected four paper benchmark prompts")

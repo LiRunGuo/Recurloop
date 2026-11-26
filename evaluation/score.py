@@ -7,7 +7,7 @@ from pathlib import Path
 import sqlite3
 from statistics import mean
 from .assets import Assets, REVISION
-from .cases import COUNTS, MAIN
+from .tasks import COUNTS, MAIN
 from .grading import grade
 
 

@@ -1,6 +1,5 @@
 """Paper scoring rules for one frozen request and completion."""
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
@@ -28,16 +27,17 @@ def code_correct(question, completion, image):
         test += f"\ncheck({document['entry_point']})"
     payload = dict(code=code, test=corrected_test(task, str(question["id"]), test), task=task)
     name = "ult-grader-" + uuid.uuid4().hex
-    child = Path(__file__).with_name("code_child.py").read_text()
+    payload["child"] = Path(__file__).with_name("code_child.py").read_text()
+    supervisor = Path(__file__).with_name("sandbox.py").read_text()
     args = ["docker","run","--rm","--name",name,"--network","none","--read-only",
             "--user","65534:65534","--cap-drop","ALL","--security-opt","no-new-privileges",
-            "--pids-limit","64","--memory","3g","--ulimit","cpu=21:21","--tmpfs","/tmp:rw,noexec,size=256m",
-            "-e","OPENBLAS_NUM_THREADS=1","-i","--entrypoint","python",image,"-I","-B","-c",child]
+            "--pids-limit","64","--memory","3g","--tmpfs","/tmp:rw,noexec,size=256m",
+            "-e","OPENBLAS_NUM_THREADS=1","-i","--entrypoint","python",image,"-I","-B","-c",supervisor]
     try:
-        proc = subprocess.run(args, input=json.dumps(payload), text=True, capture_output=True, timeout=25)
+        proc = subprocess.run(args, input=json.dumps(payload), text=True, capture_output=True, timeout=60)
     except subprocess.TimeoutExpired:
         subprocess.run(["docker","rm","-f",name], capture_output=True)
-        return False
+        raise RuntimeError("Docker scorer exceeded its startup and execution allowance")
     if proc.returncode in (125,126,127):
         raise RuntimeError(f"Docker scorer could not run: {proc.stderr[-500:]}")
     if proc.returncode:

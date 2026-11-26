@@ -13,3 +13,6 @@ grading = ["evalplus==0.3.1", "sympy==1.13.1", "lm-eval==0.4.3", "antlr4-python3
 
 [tool.setuptools.packages.find]
 include = ["ult*", "examples*", "evaluation*", "benchmarks*"]
+
+[tool.setuptools.package-data]
+ult = ["checkpoints.json"]

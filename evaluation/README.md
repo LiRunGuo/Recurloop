@@ -2,7 +2,7 @@
 
 ## Check the published numbers
 
-Run this on CPU to rebuild scores from the archived, audited question-level verdicts. The command checks the exact question IDs and denominators. It does not load a checkpoint.
+Run this on CPU to rebuild scores from the archived, audited question-level verdicts. The command checks the exact question IDs and denominators. From a checkout, this CPU-only command requires Python and `huggingface-hub`.
 
 ```bash
 python -m evaluation.paper --suite public-base --scale 1.3B
@@ -32,7 +32,7 @@ Across GPUs, give each worker a distinct file and a zero-based shard, for exampl
 |---|---|
 | Validation CE | K=2, T=8 on frozen endpoint validation slices. Sum next-token losses over non-masked labels, then divide by their token count. |
 | CORE22 / Extended46 | Three fixed demonstration seeds, fixed per-example recurrent initialization, choice rotations and binary class balancing. Subtract each task's chance baseline and divide by the available headroom before macro-averaging. |
-| OLMES QA BPB | Score reference continuations by likelihood. Compute bits per UTF-8 byte per document, average within leaves and recursively average the children of the OLMES QA group. |
+| OLMES QA BPB | Score reference continuations by likelihood at context 2,048 (113M and 400M) or 8,192 (766M and 1.3B). Compute bits per UTF-8 byte per document, average within leaves and recursively average the children of the OLMES QA group. |
 | GSM8K / MATH-500 | Greedy generation on 1,319 and 500 questions. Use numeric-answer extraction for GSM8K and OLMES flexible exact match for MATH-500. |
 | HumanEval+ / MBPP+ | One greedy completion per problem on 164 and 378 questions. Use the frozen few-shot prompts, output caps and augmented tests. |
 | ARC-C / HellaSwag / WinoGrande / OpenBookQA | Rank candidate continuations using the frozen prompts and each task's declared normalization. |

@@ -24,7 +24,7 @@ The reference generator runs two passes at depth eight with a separate KV cache 
 
 ## Reproduce the experiments
 
-The [evaluation guide](evaluation/README.md) covers the main table and the ten-task public base-model comparison. The frozen evaluation inputs are versioned on [Hugging Face](https://huggingface.co/datasets/zgcagi/ULT-Evaluation). Each exported checkpoint includes the original checkpoint SHA-256, the model and tokenizer SHA-256, training step and context length in `provenance.json`.
+To check the reported 1.3B ten-task mean from archived verdicts, run `python -m evaluation.paper --suite public-base --scale 1.3B` in this checkout. The result rounds to **55.65%**. For fresh model runs, the [evaluation guide](evaluation/README.md) covers the main table and the ten-task public base-model comparison. The frozen evaluation inputs are versioned on [Hugging Face](https://huggingface.co/datasets/zgcagi/ULT-Evaluation). [Release checks](provenance/README.md) report replay coverage and measured latency. Each exported checkpoint includes the original checkpoint SHA-256, the model and tokenizer SHA-256, training step and context length in `provenance.json`.
 
 ## Measure decoding speed
 

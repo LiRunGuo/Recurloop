@@ -1,0 +1,33 @@
+{
+  "scale": "400M",
+  "decode_steps": 128,
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "model_sha256": "375f12b8b2f561753db7a71be0b0a93c32586c9410e0b4047a756a375dbeeb45",
+  "results": {
+    "Standard": {
+      "ttft_ms": 42.9,
+      "decode_tps": 389.47,
+      "ratio_vs_std": 1.0
+    },
+    "Cached (2)": {
+      "ttft_ms": 82.1,
+      "decode_tps": 382.13,
+      "ratio_vs_std": 0.9812
+    },
+    "Cached (3)": {
+      "ttft_ms": 121.6,
+      "decode_tps": 382.13,
+      "ratio_vs_std": 0.9812
+    },
+    "Full prefix (2)": {
+      "ttft_ms": 81.9,
+      "decode_tps": 354.97,
+      "ratio_vs_std": 0.9114
+    },
+    "Full prefix (3)": {
+      "ttft_ms": 123.4,
+      "decode_tps": 349.37,
+      "ratio_vs_std": 0.8971
+    }
+  }
+}

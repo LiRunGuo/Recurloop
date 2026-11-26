@@ -14,7 +14,10 @@ SCALES = ("113M", "400M", "766M", "1.3B")
 class Assets:
     def __init__(self, directory=None):
         self.directory = Path(directory) if directory else None
-        self.manifest = json.loads(self.locate("manifest.json").read_text())
+        raw = self.locate("manifest.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != "0022be69bdb4bf464a4659e34a940c56a7ed56365a25fab70ba22ca69f9e121a":
+            raise ValueError("Evaluation manifest differs from the pinned release")
+        self.manifest = json.loads(raw)
 
     def locate(self, name):
         if self.directory:
