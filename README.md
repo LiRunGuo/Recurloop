@@ -34,6 +34,16 @@ Both **(a)** and **(b)** repeat the core vertically. In **(b)**, the dark blue a
 | Per-pass KV caches during generation | [Reference decoder](ult/reference.py) |
 | Optimized kernels and CUDA Graph execution | [Fast inference engine](ult/fast_engine.py) |
 
+## Training and decoding
+
+[![Parallel training with right-shifted feedback, single-pass cached decoding, and full-prefix decoding with a separate KV cache for each pass.](assets/ult-training-decoding.png)](assets/ult-training-decoding.png)
+
+**(a) Training.** Each pass processes all token positions in parallel. The first pass uses zero feedback. On the next pass, position *t* receives the preceding pass’s state from position *t − 1*. In the three-pass example, passes 2 and 3 contribute next-token loss. Pass 1 learns through the feedback it supplies to pass 2.
+
+**(b) Single-pass cached decoding.** Run one or more passes over the prompt and keep the final pass’s KV cache and last hidden state. Each new token then takes one pass, updates that cache, and supplies the state for the following token. More prompt passes change prefill work while keeping one pass per generated token.
+
+**(c) Full-prefix decoding with Parallel KV.** Each generated token runs all *K* passes. In the two-pass diagram, the dashed arrows carry each pass’s own KV cache forward. The diagonal arrow carries pass 1’s state at the **previous** token into pass 2 at the **current** token. Once the current input token is known, its two passes can run together, and pass 2 predicts the next token. At *K* = 2 this uses two sets of KV caches and avoids recomputing earlier tokens. The paper’s main generation results use this mode with *K* = 2 and eight shared-core iterations per pass.
+
 ## Checkpoints and training data
 
 Choose a checkpoint from the [ULT model collection](https://huggingface.co/collections/zgcagi/ult). The scores below follow the paper’s main comparison.
