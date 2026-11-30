@@ -9,7 +9,7 @@ ULT uses a shared Transformer core to refine a token's state and a right-shifted
 | [ULT-766M](https://huggingface.co/zgcagi/ULT-766M) | 80B | 1.43 | 31.86 | 24.62 | 0.97 |
 | [ULT-1.3B](https://huggingface.co/zgcagi/ULT-1.3B) | 130B | 1.30 | 44.02 | 37.09 | 0.88 |
 
-These are the scores reported in the paper. The 113M and 400M checkpoints use AI2 Dolma 3 Dolmino Mix (100B-1025). The 766M and 1.3B checkpoints use a selection of ZGCM-1 midtraining data.
+These are the scores reported in the paper. The 113M and 400M checkpoints use AI2 Dolma 3 Dolmino Mix (100B-1025). The 766M and 1.3B checkpoints use a curated mixture from the ZGCM-1 training corpus.
 
 ## Generate
 
