@@ -1,7 +1,7 @@
-<p align="center">
+<p align="left">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/ult-wordmark-dark-theme.png">
-    <img src="assets/ult-wordmark.png" alt="ULT" width="264">
+    <img src="assets/ult-wordmark.png" alt="ULT" width="187">
   </picture>
 </p>
 
