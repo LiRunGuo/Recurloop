@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/ult-wordmark-dark-theme.png">
+    <img src="assets/ult-wordmark.png" alt="ULT" width="264">
+  </picture>
+</p>
+
 # Unified Looped Transformer: Superposition Across Depth and Tokens
 
 ULT refines each token’s representation through a shared Transformer core and carries the resulting hidden state to the next position. This repository provides the model implementation, Parallel KV inference, and evaluation code for four base checkpoints from 113M to 1.3B parameters.
