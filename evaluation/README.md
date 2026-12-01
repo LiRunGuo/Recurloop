@@ -20,7 +20,7 @@ python -m evaluation.public_eval --model zgcagi/Recurloop-1.3B --task math500 --
 python -m evaluation.public_eval --model zgcagi/Recurloop-1.3B --task all --output results/public_all.json
 ```
 
-Supported tasks: `arc_challenge`, `openbookqa`, `hellaswag`, `winogrande`, `gsm8k`, `math500`, `gsm_symbolic`, `humanevalplus`, `mbppplus`. Use `--limit N` for a quick smoke test and `--shard 0/8`..`7/8` for multi-GPU runs. For code benchmarks (`humanevalplus`, `mbppplus`), `--code-grader export` (default) writes EvalPlus-compatible `*_samples.jsonl` files, and `--code-grader docker` grades inside the sandboxed `ult-code-grader:1` container. Standard public-dataset few-shot prompts may vary slightly (±0.5–1.5 pp) from the frozen multi-seed prompts used in the paper tables.
+Supported tasks (all 10 Table 2 benchmarks): `arc_challenge`, `hellaswag`, `winogrande`, `openbookqa`, `gsm8k`, `math500`, `humanevalplus`, `mbppplus`, `bbh` (27 subtasks, 6,511 items with official Suzgun et al. 3-shot CoT prompts), and `gsm_symbolic`. Running `--task all --code-grader docker` computes the exact equal-weighted 10-task mean. Use `--limit N` for a quick smoke test and `--shard 0/8`..`7/8` for multi-GPU runs. For code benchmarks (`humanevalplus`, `mbppplus`), `--code-grader export` (default) writes EvalPlus-compatible `*_samples.jsonl` files, and `--code-grader docker` grades inside the sandboxed `ult-code-grader:1` container.
 
 ## Evaluate against the frozen paper inputs
 

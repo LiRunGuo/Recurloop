@@ -89,7 +89,7 @@ Each checkpoint includes a `provenance.json` with its training step and hashes f
 python -m evaluation.paper --suite public-base --scale 1.3B
 ```
 
-**Evaluate a checkpoint on public Hugging Face benchmarks (no private files required).** Install grading extras and run `evaluation.public_eval` directly against public Hugging Face datasets (`gsm8k`, `math500`, `arc_challenge`, `openbookqa`, `hellaswag`, `winogrande`, `gsm_symbolic`, `humanevalplus`, `mbppplus`):
+**Evaluate a checkpoint on all 10 public Hugging Face benchmarks (no private files required).** Install grading extras and run `evaluation.public_eval` directly against public Hugging Face datasets (`arc_challenge`, `hellaswag`, `winogrande`, `openbookqa`, `gsm8k`, `math500`, `humanevalplus`, `mbppplus`, `bbh`, `gsm_symbolic`):
 
 ```bash
 pip install -e '.[grading]'   # in NVIDIA NGC containers, prefix with: PIP_CONSTRAINT=""
