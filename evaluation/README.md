@@ -1,4 +1,4 @@
-# Reproduce DLT scores
+# Reproduce Recurloop scores
 
 ## Check the published numbers
 
@@ -11,24 +11,24 @@ python -m evaluation.paper --suite main --scale 113M
 
 ## Evaluate the weights
 
-Set `DLT_EVAL_DIR` to a local copy of the frozen paper inputs. The commands below require the original prepared inputs, including the paper prompts, seeding metadata and validation slices.
+Set `RECURLOOP_EVAL_DIR` to a local copy of the frozen paper inputs. The commands below require the original prepared inputs, including the paper prompts, seeding metadata and validation slices.
 
-Use a Linux system with CUDA. The release was tested on an H100 with PyTorch 2.7.0a0 (NVIDIA 25.04), Transformers 4.52.3, FlashAttention 2.7.3, Triton 3.2.0 and Tokenizers 0.21.1. The `main` suite supports 113M, 400M, 766M and 1.3B. The `public-base` suite evaluates DLT-1.3B.
+Use a Linux system with CUDA. The release was tested on an H100 with PyTorch 2.7.0a0 (NVIDIA 25.04), Transformers 4.52.3, FlashAttention 2.7.3, Triton 3.2.0 and Tokenizers 0.21.1. The `main` suite supports 113M, 400M, 766M and 1.3B. The `public-base` suite evaluates Recurloop-1.3B.
 
 ```bash
 pip install -e '.[grading]'
 docker build -t ult-code-grader:1 -f evaluation/Dockerfile evaluation/
 
-python -m evaluation.run --data-dir "$DLT_EVAL_DIR" --suite main --scale 113M --task gsm8k --output results/gsm8k.db
-python -m evaluation.score --data-dir "$DLT_EVAL_DIR" results/gsm8k.db --task gsm8k
+python -m evaluation.run --data-dir "$RECURLOOP_EVAL_DIR" --suite main --scale 113M --task gsm8k --output results/gsm8k.db
+python -m evaluation.score --data-dir "$RECURLOOP_EVAL_DIR" results/gsm8k.db --task gsm8k
 
-python -m evaluation.run --data-dir "$DLT_EVAL_DIR" --suite public-base --scale 1.3B --output results/public-base.db
-python -m evaluation.score --data-dir "$DLT_EVAL_DIR" results/public-base.db --output results/public-base.json
+python -m evaluation.run --data-dir "$RECURLOOP_EVAL_DIR" --suite public-base --scale 1.3B --output results/public-base.db
+python -m evaluation.score --data-dir "$RECURLOOP_EVAL_DIR" results/public-base.db --output results/public-base.json
 ```
 
 A quick GPU installation check uses `--limit 1` on the first command. Running the same command again without the limit resumes from saved predictions. Metrics require the full denominator. Omit `--task` from both commands to run and score an entire suite. Code grading requires access to a Docker daemon and runs each completion in a fresh, unprivileged container with the network disabled.
 
-Across GPUs, give each worker a distinct file and a zero-based shard, for example `--shard 0/8 --output results/run-0.db` through `--shard 7/8 --output results/run-7.db`. Then run `python -m evaluation.score --data-dir "$DLT_EVAL_DIR" results/run-*.db`. The scorer checks checkpoint identity, protocol revision, missing IDs and duplicate IDs before it emits a score.
+Across GPUs, give each worker a distinct file and a zero-based shard, for example `--shard 0/8 --output results/run-0.db` through `--shard 7/8 --output results/run-7.db`. Then run `python -m evaluation.score --data-dir "$RECURLOOP_EVAL_DIR" results/run-*.db`. The scorer checks checkpoint identity, protocol revision, missing IDs and duplicate IDs before it emits a score.
 
 | Measurement | Protocol |
 |---|---|

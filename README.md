@@ -1,29 +1,29 @@
 <p align="left">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dlt-wordmark-dark-theme.png">
-    <img src="assets/dlt-wordmark.png" alt="DLT" width="187">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/recurloop-wordmark-dark-theme.png">
+    <img src="assets/recurloop-wordmark.png" alt="Recurloop" width="280">
   </picture>
 </p>
 
-# Dual Looped Transformer: Superposition Across Depth and Tokens
+# Recurloop Transformer: Superposition Across Depth and Tokens
 
-DLT refines each token’s representation through a shared Transformer core and carries the resulting hidden state to the next position. This repository provides the model implementation, Parallel KV inference, and evaluation code for four base checkpoints from 113M to 1.3B parameters.
+Recurloop refines each token’s representation through a shared Transformer core and carries the resulting hidden state to the next position. This repository provides the model implementation, Parallel KV inference, and evaluation code for four base checkpoints from 113M to 1.3B parameters.
 
-**[Models on Hugging Face](https://huggingface.co/collections/zgcagi/dlt)** · **[Training data on Hugging Face](https://huggingface.co/datasets/zgcagi/ZGCM-DLT-Loop-Data)** · [Generate](#generate) · [Architecture](#architecture) · [Evaluation](#evaluation)
+**[Models on Hugging Face](https://huggingface.co/collections/zgcagi/recurloop)** · **[Training data on Hugging Face](https://huggingface.co/datasets/zgcagi/ZGCM-Recurloop-Data)** · [Generate](#generate) · [Architecture](#architecture) · [Evaluation](#evaluation)
 
-[![DLT downstream performance, score versus estimated pretraining compute, and compute at matched validation loss.](assets/dlt-results.png)](assets/dlt-results.png)
+[![Recurloop downstream performance, score versus estimated pretraining compute, and compute at matched validation loss.](assets/recurloop-results.png)](assets/recurloop-results.png)
 
-DLT-1.3B averages **55.65%** across ten tasks, compared with **53.60%** for Qwen3.5-2B-Base (left). The center panel compares models with available training-compute estimates. In a separate 400M experiment on a fixed 84B-token dataset, DLT reaches the looped baseline’s final validation loss using **41.8%** of its training FLOPs (right).
+Recurloop-1.3B averages **55.65%** across ten tasks, compared with **53.60%** for Qwen3.5-2B-Base (left). The center panel compares models with available training-compute estimates. In a separate 400M experiment on a fixed 84B-token dataset, Recurloop reaches the looped baseline’s final validation loss using **41.8%** of its training FLOPs (right).
 
 ## Generate
 
-Start with DLT-113M on a BF16-capable GPU running Linux. Install PyTorch, Triton and a FlashAttention 2 build compatible with your CUDA environment. With read access to the GitHub and Hugging Face repositories, run:
+Start with Recurloop-113M on a BF16-capable GPU running Linux. Install PyTorch, Triton and a FlashAttention 2 build compatible with your CUDA environment. With read access to the GitHub and Hugging Face repositories, run:
 
 ```bash
-git clone https://github.com/zgcagi/DLT.git
-cd DLT
+git clone https://github.com/zgcagi/Recurloop.git
+cd Recurloop
 pip install -e .
-python -m examples.generate --model zgcagi/DLT-113M \
+python -m examples.generate --model zgcagi/Recurloop-113M \
     --prompt "The capital of France is" --max-new-tokens 32
 ```
 
@@ -31,7 +31,7 @@ The [generation example](examples/generate.py) defaults to two passes at depth e
 
 ## Architecture
 
-[![A Looped Transformer repeats a core vertically. DLT also passes state to the next token through a gated feedback stream.](assets/dlt-architecture.png)](assets/dlt-architecture.png)
+[![A Looped Transformer repeats a core vertically. Recurloop also passes state to the next token through a gated feedback stream.](assets/recurloop-architecture.png)](assets/recurloop-architecture.png)
 
 Both **(a)** and **(b)** repeat the core vertically. In **(b)**, the dark blue arrows carry each position’s final state to the next position. **(c)** shows the two inputs to the backbone. One stream starts with the token embedding alone. The other adds gated feedback from the previous state. Dynamic Hyper-Connections mix the streams during the core iterations.
 
@@ -43,7 +43,7 @@ Both **(a)** and **(b)** repeat the core vertically. In **(b)**, the dark blue a
 
 ## Training and decoding
 
-[![Parallel training with right-shifted feedback, single-pass cached decoding, and full-prefix decoding with a separate KV cache for each pass.](assets/dlt-training-decoding.png)](assets/dlt-training-decoding.png)
+[![Parallel training with right-shifted feedback, single-pass cached decoding, and full-prefix decoding with a separate KV cache for each pass.](assets/recurloop-training-decoding.png)](assets/recurloop-training-decoding.png)
 
 **(a) Training.** Each pass processes all token positions in parallel. The first pass uses zero feedback. On the next pass, position *t* receives the preceding pass’s state from position *t − 1*. In the three-pass example, passes 2 and 3 contribute next-token loss. Pass 1 learns through the feedback it supplies to pass 2.
 
@@ -53,17 +53,17 @@ Both **(a)** and **(b)** repeat the core vertically. In **(b)**, the dark blue a
 
 ## Checkpoints and training data
 
-Choose a checkpoint from the [DLT model collection](https://huggingface.co/collections/zgcagi/dlt). The scores below follow the paper’s main comparison.
+Choose a checkpoint from the [Recurloop model collection](https://huggingface.co/collections/zgcagi/recurloop). The scores below follow the paper’s main comparison.
 
 | Checkpoint | Training tokens | Context (tokens) | Val CE ↓ | CORE22 ↑ | Extended46 ↑ | QA BPB ↓ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [DLT-113M](https://huggingface.co/zgcagi/DLT-113M) | 10B | 2,048 | 1.89 | 15.74 | 10.77 | 1.23 |
-| [DLT-400M](https://huggingface.co/zgcagi/DLT-400M) | 40B | 4,096 | 1.61 | 27.30 | 19.22 | 1.03 |
-| [DLT-766M](https://huggingface.co/zgcagi/DLT-766M) | 80B | 8,192 | 1.43 | 31.86 | 24.62 | 0.97 |
-| [DLT-1.3B](https://huggingface.co/zgcagi/DLT-1.3B) | 130B | 8,192 | 1.30 | 44.02 | 37.09 | 0.88 |
+| [Recurloop-113M](https://huggingface.co/zgcagi/Recurloop-113M) | 10B | 2,048 | 1.89 | 15.74 | 10.77 | 1.23 |
+| [Recurloop-400M](https://huggingface.co/zgcagi/Recurloop-400M) | 40B | 4,096 | 1.61 | 27.30 | 19.22 | 1.03 |
+| [Recurloop-766M](https://huggingface.co/zgcagi/Recurloop-766M) | 80B | 8,192 | 1.43 | 31.86 | 24.62 | 0.97 |
+| [Recurloop-1.3B](https://huggingface.co/zgcagi/Recurloop-1.3B) | 130B | 8,192 | 1.30 | 44.02 | 37.09 | 0.88 |
 
 - **113M and 400M** train on Ai2’s [Dolma 3 Dolmino Mix (100B-1025)](https://huggingface.co/datasets/allenai/dolma3_dolmino_mix-100B-1025).
-- **766M and 1.3B** train on a curated mixture from the ZGCM-1 training corpus. The [ZGCM-DLT-Loop-Data dataset card](https://huggingface.co/datasets/zgcagi/ZGCM-DLT-Loop-Data) describes the 130B-token release, its composition and how to load the tokenized shards.
+- **766M and 1.3B** train on a curated mixture from the ZGCM-1 training corpus. The [ZGCM-Recurloop-Data dataset card](https://huggingface.co/datasets/zgcagi/ZGCM-Recurloop-Data) describes the 130B-token release, its composition and how to load the tokenized shards.
 
 Each checkpoint includes a `provenance.json` with its training step and hashes for the source checkpoint, exported weights and tokenizer.
 
@@ -77,10 +77,10 @@ python -m evaluation.paper --suite public-base --scale 1.3B
 
 **Evaluate a checkpoint.** The [evaluation guide](evaluation/README.md) documents the required inputs, prompt settings and scoring protocols for the four-scale main comparison and the 1.3B public base-model comparison. It includes commands to generate predictions, score them and resume a run.
 
-**Measure decoding speed.** Set `DLT_EVAL_DIR` to a local copy of the frozen paper inputs. The [latency benchmark](benchmarks/latency.py) measures time to first token and decoding throughput on a single H100. [Release checks](provenance/README.md) report the measured latency and replay coverage.
+**Measure decoding speed.** Set `RECURLOOP_EVAL_DIR` to a local copy of the frozen paper inputs. The [latency benchmark](benchmarks/latency.py) measures time to first token and decoding throughput on a single H100. [Release checks](provenance/README.md) report the measured latency and replay coverage.
 
 ```bash
-python -m benchmarks.latency --scale 113M --data-dir "$DLT_EVAL_DIR" --output latency-113M.json
+python -m benchmarks.latency --scale 113M --data-dir "$RECURLOOP_EVAL_DIR" --output latency-113M.json
 ```
 
 <details>
