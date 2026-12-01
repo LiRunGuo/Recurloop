@@ -1,6 +1,6 @@
 {
   "113M": {
-    "repo": "zgcagi/ULT-113M",
+    "repo": "zgcagi/DLT-113M",
     "revision": "1c58759fffb7f4e9638f234a5f936a0b1c85ccad",
     "private": true,
     "model_sha256": "be7baf670edd43033a05c9bc270dd5f6e9c71c6111ac2dc35dc0520097cb3077",
@@ -8,7 +8,7 @@
     "tokenizer_sha256": "dd0bcbc161b777e800ef5dbd1e58e2bf4c2a3c0878fd147026cea10e9b512dbf"
   },
   "400M": {
-    "repo": "zgcagi/ULT-400M",
+    "repo": "zgcagi/DLT-400M",
     "revision": "2b8f6bb538120802e2017735faa8049359b6d4a8",
     "private": true,
     "model_sha256": "375f12b8b2f561753db7a71be0b0a93c32586c9410e0b4047a756a375dbeeb45",
@@ -16,7 +16,7 @@
     "tokenizer_sha256": "dd0bcbc161b777e800ef5dbd1e58e2bf4c2a3c0878fd147026cea10e9b512dbf"
   },
   "766M": {
-    "repo": "zgcagi/ULT-766M",
+    "repo": "zgcagi/DLT-766M",
     "revision": "15af7c2b652514d6d36d7388453ad50572f42c3d",
     "private": true,
     "model_sha256": "3c16901a293fca2aded17500f343e876fd9e56720528376174549a5850562737",
@@ -24,7 +24,7 @@
     "tokenizer_sha256": "dd0bcbc161b777e800ef5dbd1e58e2bf4c2a3c0878fd147026cea10e9b512dbf"
   },
   "1.3B": {
-    "repo": "zgcagi/ULT-1.3B",
+    "repo": "zgcagi/DLT-1.3B",
     "revision": "2adfcbd115b44e87015894e307accfd0ddfd6d6c",
     "private": true,
     "model_sha256": "e2ee2a58d4c0450fb83323c686f47eaa7be4de231ea7bcb4f81cca78f44d40cb",

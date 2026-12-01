@@ -17,7 +17,7 @@ STRATEGIES = [
 ]
 
 def run_scale(scale, model_id, revision, data_dir, output, decode_steps=128):
-    model, _, meta = load_model(model_id or "zgcagi/ULT-" + scale, revision)
+    model, _, meta = load_model(model_id or "zgcagi/DLT-" + scale, revision)
     verify_model(scale, meta)
     examples = list(Assets(data_dir).rows(f"speed/{scale}.jsonl.gz"))
     if len(examples) != 4:

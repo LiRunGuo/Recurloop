@@ -42,7 +42,7 @@ def main():
     shard, total = map(int, args.shard.split("/"))
     if not 0 <= shard < total or (args.limit is not None and args.limit < 1):
         parser.error("invalid shard or sample limit")
-    model, tokenizer, provenance = load_model(args.model or "zgcagi/ULT-"+args.scale, args.revision)
+    model, tokenizer, provenance = load_model(args.model or "zgcagi/DLT-"+args.scale, args.revision)
     identity = {"scale": args.scale, "model_sha256": provenance["model_sha256"], "data": REVISION,
                 "suite":args.suite,"reference":"parallel-kv-bf16-k2-t8-v1"}
     from .release import verify_model
