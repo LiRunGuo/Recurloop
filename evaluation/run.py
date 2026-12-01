@@ -38,7 +38,7 @@ def main():
     if args.task and args.task not in tasks:
         parser.error("task is outside this suite")
     if args.suite == "public-base" and args.scale != "1.3B":
-        parser.error("the public base comparison uses ULT-1.3B")
+        parser.error("the public base comparison uses Recurloop-1.3B")
     shard, total = map(int, args.shard.split("/"))
     if not 0 <= shard < total or (args.limit is not None and args.limit < 1):
         parser.error("invalid shard or sample limit")

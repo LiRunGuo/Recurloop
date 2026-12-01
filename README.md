@@ -17,7 +17,7 @@ Recurloop-1.3B averages **55.65%** across ten tasks, compared with **53.60%** fo
 
 ## Generate
 
-Start with Recurloop-113M on a BF16-capable GPU running Linux. Install PyTorch, Triton and a FlashAttention 2 build compatible with your CUDA environment. With read access to the GitHub and Hugging Face repositories, run:
+Start with Recurloop-113M on a BF16-capable GPU running Linux (the reference Parallel KV backend also supports a pure PyTorch SDPA fallback when FlashAttention 2 is not installed; Triton + FlashAttention 2 are required only for `--backend fast`). Run:
 
 ```bash
 git clone https://github.com/zgcagi/Recurloop.git
@@ -27,7 +27,21 @@ python -m examples.generate --model zgcagi/Recurloop-113M \
     --prompt "The capital of France is" --max-new-tokens 32
 ```
 
-The [generation example](examples/generate.py) defaults to two passes at depth eight, with a separate KV cache for each pass. Add `--backend fast` for the optimized Triton and CUDA Graph implementation. The model argument also accepts a local checkpoint directory.
+You can also load any checkpoint directly via Hugging Face `transformers`:
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+repo = "zgcagi/Recurloop-1.3B"
+tokenizer = AutoTokenizer.from_pretrained(repo)
+model = AutoModelForCausalLM.from_pretrained(repo, trust_remote_code=True, torch_dtype=torch.bfloat16).cuda().eval()
+ids = torch.tensor([[0] + tokenizer.encode("The capital of France is", add_special_tokens=False)], device="cuda")
+out = model.generate(ids, max_new_tokens=32, do_sample=False)
+print(tokenizer.decode(out[0].tolist()))
+```
+
+The [generation example](examples/generate.py) defaults to two passes at depth eight with Parallel KV caching (`--backend fast` enables fused Triton kernels and CUDA Graphs). The model argument also accepts a local checkpoint directory.
 
 ## Architecture
 
@@ -75,12 +89,19 @@ Each checkpoint includes a `provenance.json` with its training step and hashes f
 python -m evaluation.paper --suite public-base --scale 1.3B
 ```
 
-**Evaluate a checkpoint.** The [evaluation guide](evaluation/README.md) documents the required inputs, prompt settings and scoring protocols for the four-scale main comparison and the 1.3B public base-model comparison. It includes commands to generate predictions, score them and resume a run.
-
-**Measure decoding speed.** Set `RECURLOOP_EVAL_DIR` to a local copy of the frozen paper inputs. The [latency benchmark](benchmarks/latency.py) measures time to first token and decoding throughput on a single H100. [Release checks](provenance/README.md) report the measured latency and replay coverage.
+**Evaluate a checkpoint on public Hugging Face benchmarks (no private files required).** Install grading extras and run `evaluation.public_eval` directly against public Hugging Face datasets (`gsm8k`, `math500`, `arc_challenge`, `openbookqa`, `hellaswag`, `winogrande`, `gsm_symbolic`, `humanevalplus`, `mbppplus`):
 
 ```bash
-python -m benchmarks.latency --scale 113M --data-dir "$RECURLOOP_EVAL_DIR" --output latency-113M.json
+pip install -e '.[grading]'   # in NVIDIA NGC containers, prefix with: PIP_CONSTRAINT=""
+python -m evaluation.public_eval --model zgcagi/Recurloop-1.3B --task gsm8k
+```
+
+See the [evaluation guide](evaluation/README.md) for all tasks, multi-GPU sharding, Docker code grading, and exact frozen-input paper replay.
+
+**Measure decoding speed.** The [latency benchmark](benchmarks/latency.py) measures time to first token and decoding throughput across all five decoding strategies on a single GPU using built-in standard prompts (or pass `--data-dir "$RECURLOOP_EVAL_DIR"` for exact paper prompt replay). [Release checks](provenance/README.md) report the measured H100 latency and replay coverage.
+
+```bash
+python -m benchmarks.latency --scale 113M --output latency-113M.json
 ```
 
 <details>

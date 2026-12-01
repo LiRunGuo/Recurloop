@@ -9,9 +9,22 @@ python -m evaluation.paper --suite public-base --scale 1.3B
 python -m evaluation.paper --suite main --scale 113M
 ```
 
-## Evaluate the weights
+## Evaluate directly on public Hugging Face datasets (recommended)
 
-Set `RECURLOOP_EVAL_DIR` to a local copy of the frozen paper inputs. The commands below require the original prepared inputs, including the paper prompts, seeding metadata and validation slices.
+No private or frozen evaluation bundle is required. Install the grading extras (inside NVIDIA NGC containers that set `/etc/pip/constraint.txt`, clear `PIP_CONSTRAINT=""` for the install command) and run `evaluation.public_eval` directly against public Hugging Face benchmarks:
+
+```bash
+pip install -e '.[grading]'
+python -m evaluation.public_eval --model zgcagi/Recurloop-1.3B --task gsm8k --output results/gsm8k.json
+python -m evaluation.public_eval --model zgcagi/Recurloop-1.3B --task math500 --output results/math500.json
+python -m evaluation.public_eval --model zgcagi/Recurloop-1.3B --task all --output results/public_all.json
+```
+
+Supported tasks: `arc_challenge`, `openbookqa`, `hellaswag`, `winogrande`, `gsm8k`, `math500`, `gsm_symbolic`, `humanevalplus`, `mbppplus`. Use `--limit N` for a quick smoke test and `--shard 0/8`..`7/8` for multi-GPU runs. For code benchmarks (`humanevalplus`, `mbppplus`), `--code-grader export` (default) writes EvalPlus-compatible `*_samples.jsonl` files, and `--code-grader docker` grades inside the sandboxed `ult-code-grader:1` container. Standard public-dataset few-shot prompts may vary slightly (±0.5–1.5 pp) from the frozen multi-seed prompts used in the paper tables.
+
+## Evaluate against the frozen paper inputs
+
+If you have a local copy of the frozen paper inputs (`RECURLOOP_EVAL_DIR`), use `evaluation.run` and `evaluation.score` for exact checksum-verified replay:
 
 Use a Linux system with CUDA. The release was tested on an H100 with PyTorch 2.7.0a0 (NVIDIA 25.04), Transformers 4.52.3, FlashAttention 2.7.3, Triton 3.2.0 and Tokenizers 0.21.1. The `main` suite supports 113M, 400M, 766M and 1.3B. The `public-base` suite evaluates Recurloop-1.3B.
 

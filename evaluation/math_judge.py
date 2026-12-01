@@ -1,19 +1,19 @@
 # Adapted from allenai/olmes, ebdc48f. See third_party/OLMES-LICENSE.
 import re
-from lm_eval.tasks.hendrycks_math.utils import is_equiv as hendrycks_is_equiv
-from lm_eval.tasks.hendrycks_math.utils import (
+from ._hendrycks_math_utils import is_equiv as hendrycks_is_equiv
+from ._hendrycks_math_utils import (
     process_results as hendrycks_process_results,
 )
-from lm_eval.tasks.minerva_math.utils import (
+from ._minerva_math_utils import (
     get_unnormalized_answer,
     is_equiv,
     last_boxed_only_string,
     normalize_final_answer,
 )
-from lm_eval.tasks.minerva_math.utils import (
+from ._minerva_math_utils import (
     process_results as minerva_math_process_results,
 )
-from lm_eval.tasks.minerva_math.utils import remove_boxed
+from ._minerva_math_utils import remove_boxed
 class MathJudge:
     task_config = dict(context_kwargs=dict(use_cot=True, cot_style="minerva"))
     def extract_answers(self, results):

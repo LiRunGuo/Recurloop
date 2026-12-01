@@ -4,7 +4,7 @@ from ult.reference import ParallelKV
 
 
 def main():
-    p = argparse.ArgumentParser(description="Generate from a ULT base checkpoint")
+    p = argparse.ArgumentParser(description="Generate from a Recurloop base checkpoint")
     p.add_argument("--model", required=True)
     p.add_argument("--revision")
     p.add_argument("--prompt", required=True)

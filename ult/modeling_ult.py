@@ -1,11 +1,11 @@
-"""Unified Looped Transformer inference in the original checkpoint layout."""
+"""Recurloop Transformer inference in the checkpoint layout."""
 import math
 from types import SimpleNamespace
 
 import torch
 from torch import nn
 from torch.nn import functional as F
-from transformers import PreTrainedModel
+from transformers import GenerationMixin, PreTrainedModel
 from transformers.modeling_outputs import CausalLMOutput
 from .configuration_ult import ULTConfig
 
@@ -122,7 +122,7 @@ class Trunk(nn.Module):
         return nn.init.trunc_normal_(state, std=std, a=-3*std, b=3*std)
 
 
-class ULTForCausalLM(PreTrainedModel):
+class ULTForCausalLM(PreTrainedModel, GenerationMixin):
     config_class = ULTConfig
     base_model_prefix = "base"
     _tied_weights_keys = ["base.lm_head.weight"]
@@ -133,6 +133,12 @@ class ULTForCausalLM(PreTrainedModel):
         self.U = nn.Linear(config.hidden_size, config.hidden_size, bias=False)
         self.G = nn.Linear(config.hidden_size, config.hidden_size, bias=False)
         self.post_init()
+
+    def prepare_inputs_for_generation(self, input_ids, attention_mask=None, **kwargs):
+        out = {"input_ids": input_ids}
+        if attention_mask is not None:
+            out["attention_mask"] = attention_mask
+        return out
 
     def get_input_embeddings(self):
         return self.base.transformer.wte

@@ -1,6 +1,10 @@
 """Batch-one, position-stable Parallel KV used for the paper generation protocol."""
 import torch
-from flash_attn import flash_attn_with_kvcache
+from torch.nn import functional as F
+try:
+    from flash_attn import flash_attn_with_kvcache
+except ImportError:
+    flash_attn_with_kvcache = None
 from .modeling_ult import attention
 
 
@@ -23,8 +27,18 @@ class ParallelKV:
             values[self.round, :v.size(1)].copy_(v[0])
             return attention(q,k,v)
         keys, values = self.cache[index]
-        return flash_attn_with_kvcache(q, keys, values, k=k, v=v,
-            cache_seqlens=self.positions, causal=True, num_splits=1)
+        if flash_attn_with_kvcache is not None and q.is_cuda:
+            return flash_attn_with_kvcache(q, keys, values, k=k, v=v,
+                cache_seqlens=self.positions, causal=True, num_splits=1)
+        p = self.position
+        keys[:, p:p+1].copy_(k)
+        values[:, p:p+1].copy_(v)
+        return F.scaled_dot_product_attention(
+            q.transpose(1, 2),
+            keys[:, :p+1].transpose(1, 2),
+            values[:, :p+1].transpose(1, 2),
+            is_causal=False,
+        ).transpose(1, 2)
 
     def run_trunk(self, z, noise, freq):
         self.slot = 0
