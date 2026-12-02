@@ -36,9 +36,11 @@ class Router(nn.Module):
     def read(self, x):
         with torch.autocast(x.device.type, enabled=False):
             h = x.float()
-            z = self.layer_norm(h)
-            a = self.static_alpha + self.dynamic_alpha_scale * torch.tanh(z @ self.dynamic_alpha_fn)
-            b = self.static_beta + self.dynamic_beta_scale * torch.tanh(z @ self.dynamic_beta_fn)
+            w = None if self.layer_norm.weight is None else self.layer_norm.weight.float()
+            bias = None if self.layer_norm.bias is None else self.layer_norm.bias.float()
+            z = F.layer_norm(h, self.layer_norm.normalized_shape, w, bias, self.layer_norm.eps)
+            a = self.static_alpha.float() + self.dynamic_alpha_scale.float() * torch.tanh(z @ self.dynamic_alpha_fn.float())
+            b = self.static_beta.float() + self.dynamic_beta_scale.float() * torch.tanh(z @ self.dynamic_beta_fn.float())
             y = a.transpose(-1, -2) @ h
         return y[..., 0, :].to(x.dtype), (y[..., 1:, :], b)
 
@@ -66,7 +68,7 @@ class Attention(nn.Module):
         with torch.autocast(x.device.type, enabled=False):
             r = torch.cat((q, k), dim=2).unflatten(-1, (-1, 2)).float()
             a, b = r.unbind(-1)
-            c, s = freq.unbind(-1)
+            c, s = freq.float().unbind(-1)
             rotated = torch.stack((a*c-b*s, a*s+b*c), -1).flatten(3).to(q.dtype)
         q, k = rotated.chunk(2, dim=2)
         q, k = F.rms_norm(q, (128,)), F.rms_norm(k, (128,))
@@ -174,11 +176,23 @@ class ULTForCausalLM(PreTrainedModel, GenerationMixin):
             x = block(x, freq, attend)
         return t.ln_f(x.sum(-2))
 
-    def forward(self, input_ids, passes=None, depth=None, update=0, rank=0, labels=None, initial_order=None, **kwargs):
+    def forward(
+        self,
+        input_ids,
+        attention_mask=None,
+        token_type_ids=None,
+        use_cache=None,
+        passes=None,
+        depth=None,
+        update=0,
+        rank=0,
+        labels=None,
+        initial_order=None,
+        **kwargs,
+    ):
         if input_ids.shape[1] > self.config.max_position_embeddings:
             raise ValueError("Input exceeds the checkpoint context length")
-        mask = kwargs.get("attention_mask")
-        if mask is not None and not bool(mask.all()):
+        if attention_mask is not None and not bool(attention_mask.all()):
             raise ValueError("Score unpadded sequences, or group inputs with identical length")
         e = self.get_input_embeddings()(input_ids)
         boundary = F.pad(input_ids[:, :-1].eq(1), (1,0), value=True)

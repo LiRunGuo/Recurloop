@@ -19,8 +19,11 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import re
+import subprocess
+import sys
 import urllib.request
 from pathlib import Path
 import torch
@@ -72,64 +75,64 @@ BBH_SUBTASKS = (
     "word_sorting",
 )
 
-# Clean 3-shot Python demos (disjoint from HumanEval+ and MBPP+ test items)
-_HUMANEVAL_3SHOT = (
-    'def sum_even_numbers(nums: list[int]) -> int:\n'
-    '    """Return the sum of all even integers in nums.\n'
-    '    >>> sum_even_numbers([1, 2, 3, 4])\n'
-    '    6\n'
-    '    """\n'
-    '    return sum(x for x in nums if x % 2 == 0)\n\n\n'
-    'def reverse_words(s: str) -> str:\n'
-    '    """Reverse the order of whitespace-separated words in s.\n'
-    '    >>> reverse_words("hello world")\n'
-    '    "world hello"\n'
-    '    """\n'
-    '    return " ".join(s.split()[::-1])\n\n\n'
-    'def clamp_value(x: float, lo: float, hi: float) -> float:\n'
-    '    """Clamp x into the closed interval [lo, hi].\n'
-    '    >>> clamp_value(12.0, 0.0, 10.0)\n'
-    '    10.0\n'
-    '    """\n'
-    '    return max(lo, min(hi, x))\n\n\n'
+# Standard Wei et al. (2022) / OLMES 8-shot GSM8K CoT demonstrations
+_GSM8K_8SHOT = (
+    "Question: There are 15 trees in the grove. Grove workers will plant trees in the grove today. After they are done, there will be 21 trees. How many trees did the grove workers plant today?\n"
+    "Answer: There are 15 trees originally. Then there were 21 trees after some more were planted. So there must have been 21 - 15 = 6. So the answer is 6.\n\n"
+    "Question: If there are 3 cars in the parking lot and 2 more cars arrive, how many cars are in the parking lot?\n"
+    "Answer: There are originally 3 cars. 2 more cars arrive. 3 + 2 = 5. So the answer is 5.\n\n"
+    "Question: Leah had 32 chocolates and her sister had 42. If they ate 35, how many pieces do they have left in total?\n"
+    "Answer: Originally, Leah had 32 chocolates. Her sister had 42. So in total they had 32 + 42 = 74. After eating 35, they had 74 - 35 = 39. So the answer is 39.\n\n"
+    "Question: Jason had 20 lollipops. He gave Denny some lollipops. Now Jason has 12 lollipops. How many lollipops did Jason give to Denny?\n"
+    "Answer: Jason started with 20 lollipops. Then he had 12 after giving some to Denny. So he gave Denny 20 - 12 = 8. So the answer is 8.\n\n"
+    "Question: Shawn has five toys. For Christmas, he got two toys each from his mom and dad. How many toys does he have now?\n"
+    "Answer: Shawn started with 5 toys. If he got 2 toys each from his mom and dad, then that is 4 more toys. 5 + 4 = 9. So the answer is 9.\n\n"
+    "Question: There were nine computers in the server room. Five more computers were installed each day, from monday to thursday. How many computers are now in the server room?\n"
+    "Answer: There were originally 9 computers. For each of 4 days, 5 more computers were added. So 5 * 4 = 20 computers were added. 9 + 20 is 29. So the answer is 29.\n\n"
+    "Question: Michael had 58 golf balls. On tuesday, he lost 23 golf balls. On wednesday, he lost 2 more. How many golf balls did he have at the end of wednesday?\n"
+    "Answer: Michael started with 58 golf balls. After losing 23 on tuesday, he had 58 - 23 = 35. After losing 2 more, he had 35 - 2 = 33 golf balls. So the answer is 33.\n\n"
+    "Question: Olivia has $23. She bought five bagels for $3 each. How much money does she have left?\n"
+    "Answer: Olivia had 23 dollars. 5 bagels for 3 dollars each will be 5 x 3 = 15 dollars. So she has 23 - 15 dollars left. 23 - 15 is 8. So the answer is 8.\n\n"
 )
 
-_MBPP_3SHOT = (
-    'You are an expert Python programmer, and here is your task: Write a function to find the shared elements from the given two lists.\n'
-    'Your code should pass these tests:\n'
-    'assert set(similar_elements((3, 4, 5, 6), (5, 7, 4, 10))) == set((4, 5))\n'
-    'assert set(similar_elements((1, 2, 3, 4), (5, 4, 3, 7))) == set((3, 4))\n'
-    'assert set(similar_elements((11, 12, 14, 13), (17, 15, 14, 13))) == set((13, 14))\n'
-    '```python\n'
-    'def similar_elements(test_tup1, test_tup2):\n'
-    '    return tuple(set(test_tup1) & set(test_tup2))\n'
-    '```\n\n'
-    'You are an expert Python programmer, and here is your task: Write a python function to identify non-prime numbers.\n'
-    'Your code should pass these tests:\n'
-    'assert is_not_prime(2) == False\n'
-    'assert is_not_prime(10) == True\n'
-    'assert is_not_prime(35) == True\n'
-    '```python\n'
-    'import math\n'
-    'def is_not_prime(n):\n'
-    '    if n <= 1:\n'
-    '        return True\n'
-    '    for i in range(2, int(math.sqrt(n)) + 1):\n'
-    '        if n % i == 0:\n'
-    '            return True\n'
-    '    return False\n'
-    '```\n\n'
-    'You are an expert Python programmer, and here is your task: Write a function to find the n largest integers from a given list of numbers.\n'
-    'Your code should pass these tests:\n'
-    'assert heap_queue_largest([25, 35, 22, 85, 14, 65, 75, 22, 58], 3) == [85, 75, 65]\n'
-    'assert heap_queue_largest([25, 35, 22, 85, 14, 65, 75, 22, 58], 2) == [85, 75]\n'
-    'assert heap_queue_largest([25, 35, 22, 85, 14, 65, 75, 22, 58], 5) == [85, 75, 65, 58, 35]\n'
-    '```python\n'
-    'import heapq\n'
-    'def heap_queue_largest(nums, n):\n'
-    '    return heapq.nlargest(n, nums)\n'
-    '```\n\n'
-)
+# Standard OLMES 3-shot HumanEval+ demo task IDs (select first 3 excluding current task_id)
+_HUMANEVAL_DEMO_IDS = ("HumanEval/112", "HumanEval/29", "HumanEval/1", "HumanEval/23")
+
+# Standard OLMES 3-shot MBPP+ prompt demos (select 3 excluding current task_id)
+_MBPP_DEMOS = {
+    "2": (
+        "Please provide a self-contained Python script that solves the following problem in a markdown code block:\n"
+        "```\n"
+        "Write a function to find the similar elements from the given two tuple lists.\n"
+        "assert similar_elements((3, 4, 5, 6),(5, 7, 4, 10)) == (4, 5)\n"
+        "```\n"
+        "def similar_elements(test_tup1, test_tup2): res = tuple(set(test_tup1) & set(test_tup2)) return (res)"
+    ),
+    "3": (
+        "Please provide a self-contained Python script that solves the following problem in a markdown code block:\n"
+        "```\n"
+        "Write a python function to identify non-prime numbers.\n"
+        "assert is_not_prime(2) == False\n"
+        "```\n"
+        "import math def is_not_prime(n): result = False for i in range(2,int(math.sqrt(n)) + 1): if n % i == 0: result = True return result"
+    ),
+    "4": (
+        "Please provide a self-contained Python script that solves the following problem in a markdown code block:\n"
+        "```\n"
+        "Write a function to find the largest integers from a given list of numbers using heap queue algorithm.\n"
+        "assert heap_queue_largest( [25, 35, 22, 85, 14, 65, 75, 22, 58],3)==[85, 75, 65] \n"
+        "```\n"
+        "import heapq as hq def heap_queue_largest(nums,n): largest_nums = hq.nlargest(n, nums) return largest_nums"
+    ),
+    "5": (
+        "Please provide a self-contained Python script that solves the following problem in a markdown code block:\n"
+        "```\n"
+        "Write a function to find the number of ways to fill it with 2 x 1 dominoes for the given 3 x n board.\n"
+        "assert count_ways(2) == 3\n"
+        "```\n"
+        "def count_ways(n): A = [0] * (n + 1) B = [0] * (n + 1) A[0] = 1 A[1] = 0 B[0] = 0 B[1] = 1 for i in range(2, n+1): A[i] = A[i - 2] + 2 * B[i - 1] B[i] = A[i - 1] + B[i - 2] return A[n]"
+    ),
+}
 
 
 def _require_datasets():
@@ -149,7 +152,11 @@ def _fetch_bbh_cot_prompt(subtask: str) -> str:
     if cached.exists():
         raw = cached.read_text(encoding="utf-8")
     else:
-        url = f"https://raw.githubusercontent.com/suzgunmirac/BIG-Bench-Hard/main/cot-prompts/{subtask}.txt"
+        base = os.environ.get(
+            "BBH_COT_BASE_URL",
+            "https://raw.githubusercontent.com/suzgunmirac/BIG-Bench-Hard/main/cot-prompts",
+        ).rstrip("/")
+        url = f"{base}/{subtask}.txt"
         req = urllib.request.Request(url, headers={"User-Agent": "Recurloop-Eval/1.0"})
         with urllib.request.urlopen(req, timeout=20) as resp:
             raw = resp.read().decode("utf-8")
@@ -166,7 +173,7 @@ def _trim_bbh_prompt(cot_body: str, question: str, tokenizer, max_prompt_tokens:
     examples = ["Q: " + p for p in parts[1:]]
     while True:
         body = "\n\n".join([header] + examples) if examples else header
-        prompt = f"{body}\n\nQ: {question}\nA: Let's think step by step."
+        prompt = f"{body}\n\nQ: {question}\nA: Let's think step by step.\n"
         n_toks = 1 + len(tokenizer.encode(prompt, add_special_tokens=False).ids)
         if n_toks <= max_prompt_tokens or not examples:
             return prompt
@@ -177,7 +184,7 @@ def _math_4shot_prefix() -> str:
     from ._minerva_math_utils import list_fewshot_samples
     parts = []
     for ex in list_fewshot_samples():
-        parts.append(f"Problem:\n{ex['problem']}\n\nSolution:\n{ex['solution']}\n\n")
+        parts.append(f"Problem:\n{ex['problem']}\n\nSolution: {ex['solution']}\n\n")
     return "".join(parts)
 
 
@@ -202,7 +209,7 @@ def _score_mc_pairs(engine, tokenizer, pairs, metric, update_base):
             if offset + 1 < len(target):
                 logits = engine.step(torch.tensor([value], device=logits.device))
         likelihoods.append(torch.stack(scores).sum().item())
-        lengths.append(max(len(continuation), 1))
+        lengths.append(max(len(continuation.strip()), 1))
     if not all(map(math.isfinite, likelihoods)):
         raise ValueError("Non-finite multiple-choice likelihood")
     ranks = [s / n for s, n in zip(likelihoods, lengths)] if metric == "acc_norm" else likelihoods
@@ -248,7 +255,7 @@ def _load_cases(task: str):
         return cases
 
     if task == "hellaswag":
-        ds = load_dataset("Rowan/hellaswag")
+        ds = load_dataset("allenai/hellaswag")
         demos = rng.sample(list(ds["train"]), 10)
         prefix = ""
         for ex in demos:
@@ -289,11 +296,6 @@ def _load_cases(task: str):
         return cases
 
     if task in ("gsm8k", "gsm_symbolic"):
-        gsm_train = list(load_dataset("openai/gsm8k", "main", split="train"))
-        prefix = ""
-        for ex in gsm_train[:8]:
-            ans = ex["answer"].replace("####", "The answer is")
-            prefix += f"Question: {ex['question']}\nAnswer: {ans}\n\n"
         split = (
             load_dataset("openai/gsm8k", "main", split="test")
             if task == "gsm8k"
@@ -306,9 +308,9 @@ def _load_cases(task: str):
                 "id": str(idx),
                 "mode": "gen",
                 "task": task,
-                "prompt": f"{prefix}Question: {ex['question']}\nAnswer:",
+                "prompt": f"{_GSM8K_8SHOT}Question: {ex['question']}\nAnswer:",
                 "max_new_tokens": 512,
-                "stops": ("\n\n", "Question:"),
+                "stops": ("Question:", "</s>", "<|im_end|>", "\n\n"),
                 "gold": gold,
             })
         return cases
@@ -319,29 +321,36 @@ def _load_cases(task: str):
         cases = []
         for idx, ex in enumerate(split):
             cases.append({
-                "id": str(ex.get("unique_id", idx)),
+                "id": str(idx),
+                "unique_id": str(ex.get("unique_id", idx)),
                 "mode": "gen",
                 "task": "math500",
-                "prompt": f"{math_prefix}Problem:\n{ex['problem']}\n\nSolution:\n",
+                "prompt": f"{math_prefix}Problem:\n{ex['problem']}\n\nSolution:",
                 "max_new_tokens": 1024,
-                "stops": ("\n\nProblem:", "\nProblem:"),
+                "stops": ("Problem:",),
                 "gold": ex["answer"],
                 "solution": ex.get("solution", ""),
             })
         return cases
 
     if task == "humanevalplus":
-        split = load_dataset("evalplus/humanevalplus", split="test")
+        split = list(load_dataset("evalplus/humanevalplus", split="test"))
+        by_id = {ex["task_id"]: ex for ex in split}
         cases = []
         for ex in split:
+            demo_ids = [tid for tid in _HUMANEVAL_DEMO_IDS if tid != ex["task_id"]][:3]
+            prefix = ""
+            for tid in demo_ids:
+                dex = by_id[tid]
+                prefix += f"```python\n{dex['prompt']}{dex['canonical_solution'].rstrip()}\n```\n\n"
             cases.append({
                 "id": ex["task_id"],
                 "mode": "gen",
                 "task": "humanevalplus",
-                "prompt": f"{_HUMANEVAL_3SHOT}{ex['prompt']}",
+                "prompt": f"{prefix}```python\n{ex['prompt']}",
                 "raw_prompt": ex["prompt"],
                 "max_new_tokens": 1024,
-                "stops": ("\ndef ", "\nclass ", "\nif __name__", "\n```"),
+                "stops": ("\nclass", "\nif", "\nprint", "\n#", "\n```", "\n```\n\n", "<|eot_id|>"),
                 "entry_point": ex["entry_point"],
                 "test": ex["test"],
             })
@@ -351,20 +360,29 @@ def _load_cases(task: str):
         split = load_dataset("evalplus/mbppplus", split="test")
         cases = []
         for ex in split:
-            tests = "\n".join(ex["test_list"][:3])
+            tid = str(ex["task_id"])
+            if tid == "2":
+                order = ("5", "3", "4")
+            elif tid == "3":
+                order = ("2", "5", "4")
+            elif tid == "4":
+                order = ("2", "3", "5")
+            else:
+                order = ("2", "3", "4")
+            prefix = "\n\n\n".join(_MBPP_DEMOS[k] for k in order)
             prompt = (
-                f"{_MBPP_3SHOT}"
-                f"You are an expert Python programmer, and here is your task: {ex['prompt']}\n"
-                f"Your code should pass these tests:\n{tests}\n"
-                "```python\n"
+                f"{prefix}\n\n\n"
+                "Please provide a self-contained Python script that solves the following problem in a markdown code block:\n"
+                f"```\n{ex['prompt'].strip()}\n{ex['test_list'][0]}\n```\n"
+                "Here is the completed function:\n\n```python\n"
             )
             cases.append({
-                "id": str(ex["task_id"]),
+                "id": tid,
                 "mode": "gen",
                 "task": "mbppplus",
                 "prompt": prompt,
                 "max_new_tokens": 512,
-                "stops": ("\n```", "```", "\nYou are an expert"),
+                "stops": ("```", '\n"""', "\nassert", "\n#"),
                 "test": ex["test"],
                 "test_list": ex["test_list"],
             })
@@ -383,9 +401,9 @@ def _load_cases(task: str):
                     "subtask": subtask,
                     "cot_body": cot_body,
                     "question": ex["input"],
-                    "prompt": f"{cot_body}\n\nQ: {ex['input']}\nA: Let's think step by step.",
-                    "max_new_tokens": 512,
-                    "stops": ("\n\nQ:", "\nQ:"),
+                    "prompt": f"{cot_body}\n\nQ: {ex['input']}\nA: Let's think step by step.\n",
+                    "max_new_tokens": 1024,
+                    "stops": ("</s>", "Q", "\n\n"),
                     "gold": ex["target"].strip(),
                 })
         return cases
@@ -435,6 +453,35 @@ def _grade_gen(case, completion, code_mode="export", docker_image="ult-code-grad
                 },
             }
             return code_correct(q, raw_comp, docker_image)
+        if code_mode == "local":
+            from .score_corrections import corrected_test
+            if task == "humanevalplus":
+                from .he_code import solution
+                code = solution(completion, {"prompt": case["raw_prompt"], "entry_point": case["entry_point"]})
+                test = case["test"] + f"\ncheck({case['entry_point']})"
+            else:
+                code = _extract_code_block(completion)
+                test = case["test"]
+            payload = dict(
+                code=code,
+                test=corrected_test(task, str(case["id"]), test),
+                task=task,
+                child=Path(__file__).with_name("code_child.py").read_text(),
+            )
+            supervisor = Path(__file__).with_name("sandbox.py").read_text()
+            try:
+                proc = subprocess.run(
+                    [sys.executable, "-I", "-B", "-c", supervisor],
+                    input=json.dumps(payload), text=True, capture_output=True, timeout=60,
+                )
+            except subprocess.TimeoutExpired:
+                return False
+            if proc.returncode == 0 and proc.stdout.strip():
+                try:
+                    return bool(json.loads(proc.stdout)["passed"])
+                except Exception:
+                    return False
+            return False
         return None
     return None
 
@@ -449,8 +496,8 @@ def main():
     parser.add_argument("--backend", choices=["reference", "fast"], default="reference")
     parser.add_argument("--limit", type=int, default=None, help="Evaluate only the first N examples per task")
     parser.add_argument("--shard", default="0/1", help="Zero-based worker/total shard, e.g. 0/8")
-    parser.add_argument("--code-grader", choices=["export", "docker"], default="export",
-                        help="'export' writes EvalPlus JSONL samples; 'docker' grades via ult-code-grader:1")
+    parser.add_argument("--code-grader", choices=["export", "docker", "local"], default="export",
+                        help="'export' writes EvalPlus JSONL samples; 'docker' grades via ult-code-grader:1; 'local' grades in isolated Python subprocess")
     parser.add_argument("--docker-image", default="ult-code-grader:1")
     parser.add_argument("--output", type=Path, default=None, help="Optional JSON summary output path")
     args = parser.parse_args()
@@ -467,7 +514,8 @@ def main():
         engine = FastULTEngine(
             model, model.config.max_position_embeddings,
             prefill_passes=args.passes, decode_passes=args.passes,
-            decode_feedback=(args.passes > 1), T=args.depth, use_cudagraph=False,
+            decode_feedback=(args.passes > 1), T=args.depth,
+            use_cudagraph=True, max_capacity=model.config.max_position_embeddings,
         )
 
     tasks = list(PUBLIC_TASKS) if args.task == "all" else [args.task]
