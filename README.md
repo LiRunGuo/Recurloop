@@ -9,7 +9,7 @@
 
 Recurloop refines each token’s representation through a shared Transformer core and carries the resulting hidden state to the next position. This repository provides the model implementation, Parallel KV inference, and evaluation code for four base checkpoints from 113M to 1.3B parameters.
 
-**[Models on Hugging Face](https://huggingface.co/collections/zgcagi/recurloop)** · **[Training data on Hugging Face](https://huggingface.co/datasets/zgcagi/ZGCM-Recurloop-Data)** · [Generate](#generate) · [Architecture](#architecture) · [Evaluation](#evaluation)
+**[Paper (arXiv:2612.03907)](https://arxiv.org/abs/2612.03907)** · **[Models on Hugging Face](https://huggingface.co/collections/zgcagi/recurloop)** · **[Training data on Hugging Face](https://huggingface.co/datasets/zgcagi/ZGCM-Recurloop-Data)** · [Generate](#generate) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Citation](#citation)
 
 [![Recurloop downstream performance, score versus estimated pretraining compute, and compute at matched validation loss.](assets/recurloop-results.png)](assets/recurloop-results.png)
 
@@ -110,3 +110,15 @@ python -m benchmarks.latency --scale 113M --output latency-113M.json
 The benchmark runs at batch size one with 128 forced decode steps. Each of four fixed prompts gets one warmup and three timed repetitions. Time to first token includes prefill and selection of the first token. Decode rate excludes prefill. Both metrics use the median across the twelve measurements. The five strategies are Standard, Cached (2), Cached (3), Full prefix (2), and Full prefix (3).
 
 </details>
+
+## Citation
+
+```bibtex
+@article{feng2026recurloop,
+  title   = {Recurloop Transformer: Superposition Across Depth and Tokens},
+  author  = {Feng, Wenjun and Shen, Yifei and Liu, Hao and Sun, Jinbo and Guan, Haoxiang and Liang, Guang and Cheng, Xiaoqian and Lin, Zhouchen and Shao, Bin and He, Jiyan},
+  journal = {arXiv preprint arXiv:2612.03907},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.03907}
+}
+```
