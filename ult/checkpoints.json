@@ -1,7 +1,7 @@
 {
   "113M": {
     "repo": "zgcagi/Recurloop-113M",
-    "revision": "7034fde192aa5e276329407b2df5fd0bfb69bffe",
+    "revision": "9700ec75246a60e87ce400eea321ac3516544e60",
     "private": true,
     "model_sha256": "be7baf670edd43033a05c9bc270dd5f6e9c71c6111ac2dc35dc0520097cb3077",
     "checkpoint_sha256": "ba121f70d19cc468f964f25d0e0f28e5f49b16766330e84f83d7e50d7a3ebd67",
@@ -9,7 +9,7 @@
   },
   "400M": {
     "repo": "zgcagi/Recurloop-400M",
-    "revision": "de8466be43cc94296dc4346d568e231e09760178",
+    "revision": "44357ab0a64c0b994a9cb9c67ebe444381bae7eb",
     "private": true,
     "model_sha256": "375f12b8b2f561753db7a71be0b0a93c32586c9410e0b4047a756a375dbeeb45",
     "checkpoint_sha256": "7337ade2a7457496768260ac12ce6a6a44d0bccee00854877ba6aeb6a08ae1e6",
@@ -17,7 +17,7 @@
   },
   "766M": {
     "repo": "zgcagi/Recurloop-766M",
-    "revision": "1dd0e4735658f34439188c04ecce0a6162899c3e",
+    "revision": "76283b2c2a798519b42ab9893dcf5c341b3d0cb2",
     "private": true,
     "model_sha256": "3c16901a293fca2aded17500f343e876fd9e56720528376174549a5850562737",
     "checkpoint_sha256": "b68536803f18945536d9dd51062c456fb2d2ea336591e93524c288be88bdbfa7",
@@ -25,7 +25,7 @@
   },
   "1.3B": {
     "repo": "zgcagi/Recurloop-1.3B",
-    "revision": "612427246d21cf2128e3354d97e5e024fa4821ae",
+    "revision": "36f5a1373db35ac2bdc3db4d0d9b3681373addf1",
     "private": true,
     "model_sha256": "e2ee2a58d4c0450fb83323c686f47eaa7be4de231ea7bcb4f81cca78f44d40cb",
     "checkpoint_sha256": "5936fe899699ec5ed7104b2ba386f1b9981d691ceacac40a34a0c890bd5f2648",
