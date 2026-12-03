@@ -1,6 +1,6 @@
 import argparse
-from ult.runtime import load_model, complete
-from ult.reference import ParallelKV
+from recurloop.runtime import load_model, complete
+from recurloop.reference import ParallelKV
 
 
 def main():
@@ -19,8 +19,8 @@ def main():
     if a.backend == "reference":
         engine = ParallelKV(model)
     else:
-        from ult.fast_engine import FastULTEngine
-        engine = FastULTEngine(model,model.config.max_position_embeddings,max_capacity=len(ids)+a.max_new_tokens)
+        from recurloop.fast_engine import FastRecurloopEngine
+        engine = FastRecurloopEngine(model,model.config.max_position_embeddings,max_capacity=len(ids)+a.max_new_tokens)
     print(complete(engine,tok,ids,a.max_new_tokens,a.update)["completion"])
 
 

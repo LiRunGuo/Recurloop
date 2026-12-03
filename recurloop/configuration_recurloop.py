@@ -1,8 +1,8 @@
 from transformers import PretrainedConfig
 
 
-class ULTConfig(PretrainedConfig):
-    model_type = "ult"
+class RecurloopConfig(PretrainedConfig):
+    model_type = "recurloop"
 
     def __init__(self, hidden_size=1024, stage_depth=2, max_position_embeddings=2048,
                  vocab_size=32768, core_iterations=8, passes=2, norm_eps=1e-5, **kwargs):

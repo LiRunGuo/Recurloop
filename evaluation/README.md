@@ -20,7 +20,7 @@ python -m evaluation.public_eval --model zgcagi/Recurloop-1.3B --task math500 --
 python -m evaluation.public_eval --model zgcagi/Recurloop-1.3B --task all --output results/public_all.json
 ```
 
-Supported tasks (all 10 Table 2 benchmarks): `arc_challenge`, `hellaswag`, `winogrande`, `openbookqa`, `gsm8k`, `math500`, `humanevalplus`, `mbppplus`, `bbh` (27 subtasks, 6,511 items with official Suzgun et al. 3-shot CoT prompts), and `gsm_symbolic`. Running `--task all --code-grader docker` computes the exact equal-weighted 10-task mean. Use `--limit N` for a quick smoke test and `--shard 0/8`..`7/8` for multi-GPU runs. For code benchmarks (`humanevalplus`, `mbppplus`), `--code-grader export` (default) writes EvalPlus-compatible `*_samples.jsonl` files, and `--code-grader docker` grades inside the sandboxed `ult-code-grader:1` container.
+Supported tasks (all 10 Table 2 benchmarks): `arc_challenge`, `hellaswag`, `winogrande`, `openbookqa`, `gsm8k`, `math500`, `humanevalplus`, `mbppplus`, `bbh` (27 subtasks, 6,511 items with official Suzgun et al. 3-shot CoT prompts), and `gsm_symbolic`. Running `--task all --code-grader docker` computes the exact equal-weighted 10-task mean. Use `--limit N` for a quick smoke test and `--shard 0/8`..`7/8` for multi-GPU runs. For code benchmarks (`humanevalplus`, `mbppplus`), `--code-grader export` (default) writes EvalPlus-compatible `*_samples.jsonl` files, and `--code-grader docker` grades inside the sandboxed `recurloop-code-grader:1` container.
 
 ## Evaluate against the frozen paper inputs
 
@@ -30,7 +30,7 @@ Use a Linux system with CUDA. The release was tested on an H100 with PyTorch 2.7
 
 ```bash
 pip install -e '.[grading]'
-docker build -t ult-code-grader:1 -f evaluation/Dockerfile evaluation/
+docker build -t recurloop-code-grader:1 -f evaluation/Dockerfile evaluation/
 
 python -m evaluation.run --data-dir "$RECURLOOP_EVAL_DIR" --suite main --scale 113M --task gsm8k --output results/gsm8k.db
 python -m evaluation.score --data-dir "$RECURLOOP_EVAL_DIR" results/gsm8k.db --task gsm8k

@@ -7,7 +7,7 @@ from torch import nn
 from torch.nn import functional as F
 from transformers import GenerationMixin, PreTrainedModel
 from transformers.modeling_outputs import CausalLMOutput
-from .configuration_ult import ULTConfig
+from .configuration_recurloop import RecurloopConfig
 
 
 class RMSNorm(nn.Module):
@@ -124,8 +124,8 @@ class Trunk(nn.Module):
         return nn.init.trunc_normal_(state, std=std, a=-3*std, b=3*std)
 
 
-class ULTForCausalLM(PreTrainedModel, GenerationMixin):
-    config_class = ULTConfig
+class RecurloopForCausalLM(PreTrainedModel, GenerationMixin):
+    config_class = RecurloopConfig
     base_model_prefix = "base"
     _tied_weights_keys = ["base.lm_head.weight"]
 

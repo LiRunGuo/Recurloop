@@ -12,8 +12,8 @@ dependencies = ["torch>=2.5", "transformers>=4.50,<5", "tokenizers", "huggingfac
 grading = ["evalplus==0.3.1", "sympy>=1.13.1,<1.14", "antlr4-python3-runtime==4.11.1", "datasets>=3.6.0,<4.0", "pyarrow<21"]
 
 [tool.setuptools.packages.find]
-include = ["ult*", "examples*", "evaluation*", "benchmarks*"]
+include = ["recurloop*", "examples*", "evaluation*", "benchmarks*"]
 
 [tool.setuptools.package-data]
-ult = ["checkpoints.json"]
+recurloop = ["checkpoints.json"]
 evaluation = ["verdicts.json", "paper_results.json"]

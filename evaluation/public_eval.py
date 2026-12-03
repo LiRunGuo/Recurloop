@@ -28,8 +28,8 @@ import urllib.request
 from pathlib import Path
 import torch
 
-from ult.reference import ParallelKV
-from ult.runtime import complete, load_model
+from recurloop.reference import ParallelKV
+from recurloop.runtime import complete, load_model
 from .score_corrections import numeric_answer, plane179
 
 PUBLIC_TASKS = (
@@ -421,7 +421,7 @@ def _extract_code_block(text: str) -> str:
     return text.strip()
 
 
-def _grade_gen(case, completion, code_mode="export", docker_image="ult-code-grader:1"):
+def _grade_gen(case, completion, code_mode="export", docker_image="recurloop-code-grader:1"):
     task = case["task"]
     if task in ("gsm8k", "gsm_symbolic"):
         return numeric_answer(completion) == numeric_answer(str(case["gold"]))
@@ -497,8 +497,8 @@ def main():
     parser.add_argument("--limit", type=int, default=None, help="Evaluate only the first N examples per task")
     parser.add_argument("--shard", default="0/1", help="Zero-based worker/total shard, e.g. 0/8")
     parser.add_argument("--code-grader", choices=["export", "docker", "local"], default="export",
-                        help="'export' writes EvalPlus JSONL samples; 'docker' grades via ult-code-grader:1; 'local' grades in isolated Python subprocess")
-    parser.add_argument("--docker-image", default="ult-code-grader:1")
+                        help="'export' writes EvalPlus JSONL samples; 'docker' grades via recurloop-code-grader:1; 'local' grades in isolated Python subprocess")
+    parser.add_argument("--docker-image", default="recurloop-code-grader:1")
     parser.add_argument("--output", type=Path, default=None, help="Optional JSON summary output path")
     args = parser.parse_args()
 
@@ -510,8 +510,8 @@ def main():
     if args.backend == "reference":
         engine = ParallelKV(model, passes=args.passes, depth=args.depth)
     else:
-        from ult.fast_engine import FastULTEngine
-        engine = FastULTEngine(
+        from recurloop.fast_engine import FastRecurloopEngine
+        engine = FastRecurloopEngine(
             model, model.config.max_position_embeddings,
             prefill_passes=args.passes, decode_passes=args.passes,
             decode_feedback=(args.passes > 1), T=args.depth,

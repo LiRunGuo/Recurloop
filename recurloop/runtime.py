@@ -4,8 +4,8 @@ import json
 import torch
 from huggingface_hub import snapshot_download
 from tokenizers import Tokenizer
-from .configuration_ult import ULTConfig
-from .modeling_ult import ULTForCausalLM
+from .configuration_recurloop import RecurloopConfig
+from .modeling_recurloop import RecurloopForCausalLM
 
 
 CHECKPOINTS = json.loads(Path(__file__).with_name("checkpoints.json").read_text())
@@ -32,8 +32,8 @@ def load_model(model_id, revision=None, device="cuda"):
             raise ValueError(f"Integrity check failed for {filename}")
     if entry and entry["model_sha256"] != provenance["model_sha256"]:
         raise ValueError("Model parameters differ from the paper checkpoint")
-    config = ULTConfig.from_pretrained(folder)
-    model = ULTForCausalLM.from_pretrained(folder, config=config, torch_dtype=torch.float32).to(device).eval()
+    config = RecurloopConfig.from_pretrained(folder)
+    model = RecurloopForCausalLM.from_pretrained(folder, config=config, torch_dtype=torch.float32).to(device).eval()
     tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
     return model, tokenizer, provenance
 

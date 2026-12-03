@@ -3,8 +3,8 @@ from pathlib import Path
 from statistics import median
 import torch
 
-from ult.fast_engine import FastULTEngine
-from ult.runtime import load_model
+from recurloop.fast_engine import FastRecurloopEngine
+from recurloop.runtime import load_model
 from evaluation.assets import Assets, SCALES
 from evaluation.release import verify_model
 
@@ -48,7 +48,7 @@ def run_scale(scale, model_id, revision, data_dir, output, decode_steps=128, pro
     out = {}
     for name, pre_k, dec_k, fb in STRATEGIES:
         max_cap = ((max(len(e["ids"]) for e in examples) + decode_steps + 16 + 255) // 256) * 256
-        eng = FastULTEngine(model, model.config.max_position_embeddings, prefill_passes=pre_k, decode_passes=dec_k,
+        eng = FastRecurloopEngine(model, model.config.max_position_embeddings, prefill_passes=pre_k, decode_passes=dec_k,
                             decode_feedback=fb, T=8, use_cudagraph=True, max_capacity=max_cap)
         # Engine-level warmup & graph capture
         eng.prefill(examples[0]["ids"], max_new=decode_steps + 8, update_base=examples[0]["update_base"])

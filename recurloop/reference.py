@@ -5,7 +5,7 @@ try:
     from flash_attn import flash_attn_with_kvcache
 except ImportError:
     flash_attn_with_kvcache = None
-from .modeling_ult import attention
+from .modeling_recurloop import attention
 
 
 class ParallelKV:

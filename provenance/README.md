@@ -1,6 +1,6 @@
 # Release checks
 
-All four Hub model revisions are pinned in [the checkpoint manifest](../ult/checkpoints.json). The source checkpoint and exported FP32 tensors were compared by name and value, including the tied embedding/output weights. The model repository's LFS SHA-256 was checked against the exported file. Transformers AutoModelForCausalLM and AutoTokenizer loaded for each revision.
+All four Hub model revisions are pinned in [the checkpoint manifest](../recurloop/checkpoints.json). The source checkpoint and exported FP32 tensors were compared by name and value, including the tied embedding/output weights. The model repository's LFS SHA-256 was checked against the exported file. Transformers AutoModelForCausalLM and AutoTokenizer loaded for each revision.
 
 The `*.replay.json` files record [benchmark, matching tokens, checked tokens]. One archived prompt per benchmark and scale was replayed with the reference implementation. All 255 checked greedy tokens matched across the 16 prompts. The full 113M validation pass scored 1.8932877189 cross-entropy on 4,194,304 labeled tokens.
 

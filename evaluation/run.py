@@ -9,8 +9,8 @@ import torch
 from .assets import Assets, REVISION, SCALES
 from .cases import predict
 from .tasks import COUNTS, MAIN
-from ult.reference import ParallelKV
-from ult.runtime import load_model
+from recurloop.reference import ParallelKV
+from recurloop.runtime import load_model
 
 
 def experiment(model, scale, task, data, tokenizer, engine):

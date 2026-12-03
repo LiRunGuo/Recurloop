@@ -2,7 +2,7 @@ import hashlib
 import math
 import re
 import torch
-from ult.runtime import complete
+from recurloop.runtime import complete
 
 @torch.inference_mode()
 def predict(engine, tokenizer, request):

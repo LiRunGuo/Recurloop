@@ -1,4 +1,4 @@
-from ult.runtime import CHECKPOINTS
+from recurloop.runtime import CHECKPOINTS
 
 
 def verify_model(scale, provenance):

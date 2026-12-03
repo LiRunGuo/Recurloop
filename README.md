@@ -51,9 +51,9 @@ Both **(a)** and **(b)** repeat the core vertically. In **(b)**, the dark blue a
 
 | To follow the implementation | Start here |
 | --- | --- |
-| Shared core, feedback, and stream mixing | [Model definition](ult/modeling_ult.py) |
-| Per-pass KV caches during generation | [Reference decoder](ult/reference.py) |
-| Optimized kernels and CUDA Graph execution | [Fast inference engine](ult/fast_engine.py) |
+| Shared core, feedback, and stream mixing | [Model definition](recurloop/modeling_recurloop.py) |
+| Per-pass KV caches during generation | [Reference decoder](recurloop/reference.py) |
+| Optimized kernels and CUDA Graph execution | [Fast inference engine](recurloop/fast_engine.py) |
 
 ## Training and decoding
 

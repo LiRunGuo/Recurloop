@@ -1,4 +1,4 @@
-"""Unified high-speed exact ULT decoding engine for Standard, Cached(K), and Parallel-KV Full-Prefix(K).
+"""Unified high-speed exact Recurloop decoding engine for Standard, Cached(K), and Parallel-KV Full-Prefix(K).
 
 Exact FP32 residual stream (matching native torch.autocast('cuda', bfloat16)) + packed BF16 GEMMs:
   - Packed BF16 linear weights (zero per-step FP32->BF16 weight casting, merged W_qkv and W_ab)
@@ -683,10 +683,10 @@ class PackedBlock:
 
 
 # ---------------------------------------------------------------------------
-# Unified FastULTEngine
+# Unified FastRecurloopEngine
 # ---------------------------------------------------------------------------
 
-class FastULTEngine:
+class FastRecurloopEngine:
     def __init__(self, model, context, prefill_passes=2, decode_passes=2,
                  decode_feedback=True, T=8, use_cudagraph=True, max_capacity=None):
         self.model = model

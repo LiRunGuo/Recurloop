@@ -26,7 +26,7 @@ def code_correct(question, completion, image):
         code = solution(completion, document)
         test += f"\ncheck({document['entry_point']})"
     payload = dict(code=code, test=corrected_test(task, str(question["id"]), test), task=task)
-    name = "ult-grader-" + uuid.uuid4().hex
+    name = "recurloop-grader-" + uuid.uuid4().hex
     payload["child"] = Path(__file__).with_name("code_child.py").read_text()
     supervisor = Path(__file__).with_name("sandbox.py").read_text()
     args = ["docker","run","--rm","--name",name,"--network","none","--read-only",
