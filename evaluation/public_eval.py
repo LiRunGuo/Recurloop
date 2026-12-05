@@ -106,7 +106,12 @@ _MBPP_DEMOS = {
         "Write a function to find the similar elements from the given two tuple lists.\n"
         "assert similar_elements((3, 4, 5, 6),(5, 7, 4, 10)) == (4, 5)\n"
         "```\n"
-        "def similar_elements(test_tup1, test_tup2): res = tuple(set(test_tup1) & set(test_tup2)) return (res)"
+        "Here is the completed function:\n\n"
+        "```python\n"
+        "def similar_elements(test_tup1, test_tup2):\n"
+        "    res = tuple(set(test_tup1) & set(test_tup2))\n"
+        "    return (res)\n"
+        "```"
     ),
     "3": (
         "Please provide a self-contained Python script that solves the following problem in a markdown code block:\n"
@@ -114,7 +119,16 @@ _MBPP_DEMOS = {
         "Write a python function to identify non-prime numbers.\n"
         "assert is_not_prime(2) == False\n"
         "```\n"
-        "import math def is_not_prime(n): result = False for i in range(2,int(math.sqrt(n)) + 1): if n % i == 0: result = True return result"
+        "Here is the completed function:\n\n"
+        "```python\n"
+        "import math\n"
+        "def is_not_prime(n):\n"
+        "    result = False\n"
+        "    for i in range(2, int(math.sqrt(n)) + 1):\n"
+        "        if n % i == 0:\n"
+        "            result = True\n"
+        "    return result\n"
+        "```"
     ),
     "4": (
         "Please provide a self-contained Python script that solves the following problem in a markdown code block:\n"
@@ -122,7 +136,13 @@ _MBPP_DEMOS = {
         "Write a function to find the largest integers from a given list of numbers using heap queue algorithm.\n"
         "assert heap_queue_largest( [25, 35, 22, 85, 14, 65, 75, 22, 58],3)==[85, 75, 65] \n"
         "```\n"
-        "import heapq as hq def heap_queue_largest(nums,n): largest_nums = hq.nlargest(n, nums) return largest_nums"
+        "Here is the completed function:\n\n"
+        "```python\n"
+        "import heapq as hq\n"
+        "def heap_queue_largest(nums, n):\n"
+        "    largest_nums = hq.nlargest(n, nums)\n"
+        "    return largest_nums\n"
+        "```"
     ),
     "5": (
         "Please provide a self-contained Python script that solves the following problem in a markdown code block:\n"
@@ -130,9 +150,31 @@ _MBPP_DEMOS = {
         "Write a function to find the number of ways to fill it with 2 x 1 dominoes for the given 3 x n board.\n"
         "assert count_ways(2) == 3\n"
         "```\n"
-        "def count_ways(n): A = [0] * (n + 1) B = [0] * (n + 1) A[0] = 1 A[1] = 0 B[0] = 0 B[1] = 1 for i in range(2, n+1): A[i] = A[i - 2] + 2 * B[i - 1] B[i] = A[i - 1] + B[i - 2] return A[n]"
+        "Here is the completed function:\n\n"
+        "```python\n"
+        "def count_ways(n):\n"
+        "    A = [0] * (n + 1)\n"
+        "    B = [0] * (n + 1)\n"
+        "    A[0] = 1\n"
+        "    A[1] = 0\n"
+        "    B[0] = 0\n"
+        "    B[1] = 1\n"
+        "    for i in range(2, n + 1):\n"
+        "        A[i] = A[i - 2] + 2 * B[i - 1]\n"
+        "        B[i] = A[i - 1] + B[i - 2]\n"
+        "    return A[n]\n"
+        "```"
     ),
 }
+
+
+def _clean_hellaswag(text: str) -> str:
+    """Standard lm-eval / OLMES HellaSwag WikiHow tag cleanup."""
+    text = text.strip()
+    text = text.replace(" [title]", ". ")
+    text = re.sub(r"\[.*?\]", "", text)
+    text = text.replace("  ", " ")
+    return text.strip()
 
 
 def _require_datasets():
@@ -259,16 +301,17 @@ def _load_cases(task: str):
         demos = rng.sample(list(ds["train"]), 10)
         prefix = ""
         for ex in demos:
-            ctx = f"{ex['activity_label']}: {ex['ctx_a']} {ex['ctx_b'].capitalize()}".strip()
-            prefix += f"{ctx} {ex['endings'][int(ex['label'])]}\n\n"
+            ctx = _clean_hellaswag(f"{ex['activity_label']}: {ex['ctx_a']} {ex['ctx_b'].capitalize()}")
+            ans = _clean_hellaswag(ex["endings"][int(ex["label"])])
+            prefix += f"{ctx} {ans}\n\n"
         cases = []
         for idx, ex in enumerate(ds["validation"]):
-            ctx = f"{prefix}{ex['activity_label']}: {ex['ctx_a']} {ex['ctx_b'].capitalize()}".strip()
+            ctx = prefix + _clean_hellaswag(f"{ex['activity_label']}: {ex['ctx_a']} {ex['ctx_b'].capitalize()}")
             cases.append({
                 "id": str(ex.get("ind", idx)),
                 "mode": "mc",
                 "metric": "acc_norm",
-                "pairs": [(ctx, " " + e) for e in ex["endings"]],
+                "pairs": [(ctx, " " + _clean_hellaswag(e)) for e in ex["endings"]],
                 "gold": int(ex["label"]),
             })
         return cases
@@ -403,7 +446,7 @@ def _load_cases(task: str):
                     "question": ex["input"],
                     "prompt": f"{cot_body}\n\nQ: {ex['input']}\nA: Let's think step by step.\n",
                     "max_new_tokens": 1024,
-                    "stops": ("</s>", "Q", "\n\n"),
+                    "stops": ("</s>", "\nQ:", "\n\n"),
                     "gold": ex["target"].strip(),
                 })
         return cases
@@ -426,8 +469,7 @@ def _grade_gen(case, completion, code_mode="export", docker_image="recurloop-cod
     if task in ("gsm8k", "gsm_symbolic"):
         return numeric_answer(completion) == numeric_answer(str(case["gold"]))
     if task == "bbh":
-        # Exact paper BBH answer regex from evaluation/grading.py
-        hits = re.findall(r"(?<=the answer is )(.*)(?=.)", completion)
+        hits = re.findall(r"(?<=the answer is )(.*?)(?:\.|$)", completion)
         pred = hits[0].strip() if hits else ""
         return pred == case["gold"]
     if task == "math500":

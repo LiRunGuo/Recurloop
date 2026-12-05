@@ -87,7 +87,7 @@ class ParallelKV:
                 rounds.append(torch.stack((e,second),-2))
             noise = torch.cat([bank[:,p:p+1] for bank in self.banks])
             h = self.run_trunk(torch.cat(rounds), noise, self.model.base.freqs_cis[:,p:p+1])
-            self.previous = list(h[:-1].split(1))
+            self.previous = list(h[:-1].split(1)) if self.passes > 1 else []
             self.previous_token = token.reshape(1,1)
             self.position += 1
             return (h[-1:,-1] @ self.model.base.lm_head.weight.T).float()

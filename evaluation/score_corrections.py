@@ -11,7 +11,9 @@ def numeric_answer(text):
     if not numbers:
         return text.strip()
     if monetary and monetary[-1].end() >= numbers[-1].end():
-        value = Decimal(monetary[-1].group(1)) + Decimal(monetary[-1].group(2)) / 100
+        dollars = Decimal(monetary[-1].group(1))
+        cents = Decimal(monetary[-1].group(2)) / 100
+        value = dollars - cents if monetary[-1].group(1).startswith('-') else dollars + cents
     else:
         value = Decimal(numbers[-1].group())
     return format(value.normalize(), 'f')
@@ -66,8 +68,14 @@ def plane179(completion, last_boxed, remove_boxed):
     symbols = sympy.symbols('x y z')
     local = dict(zip('xyz', symbols))
     transforms = standard_transformations + (implicit_multiplication_application,)
-    expression = parse_expr(left.replace('^', '**'), local_dict=local, transformations=transforms) - parse_expr(right.replace('^', '**'), local_dict=local, transformations=transforms)
-    polynomial = sympy.Poly(expression, *symbols)
+    try:
+        expression = (
+            parse_expr(left.replace('^', '**'), local_dict=local, transformations=transforms)
+            - parse_expr(right.replace('^', '**'), local_dict=local, transformations=transforms)
+        )
+        polynomial = sympy.Poly(expression, *symbols)
+    except Exception:
+        return None, candidate
     if polynomial.total_degree() != 1:
         return False, candidate
     coefficients = [polynomial.coeff_monomial(symbol) for symbol in symbols] + [polynomial.coeff_monomial(1)]
