@@ -7,9 +7,18 @@
 
 # Recurloop Transformer: Superposition Across Depth and Tokens
 
+<p align="left">
+  <a href="https://huggingface.co/papers/2612.03907">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/datasets/huggingface/badges/resolve/main/paper-page-md-dark.svg">
+      <img src="https://huggingface.co/datasets/huggingface/badges/resolve/main/paper-page-md.svg" alt="Hugging Face Paper Page">
+    </picture>
+  </a>
+</p>
+
 Recurloop refines each token’s representation through a shared Transformer core and carries the resulting hidden state to the next position. This repository provides the model implementation, Parallel KV inference, and evaluation code for four base checkpoints from 113M to 1.3B parameters.
 
-**[Paper (arXiv:2612.03907)](https://arxiv.org/abs/2612.03907)** · **[Models on Hugging Face](https://huggingface.co/collections/zgcagi/recurloop)** · **[Training data on Hugging Face](https://huggingface.co/datasets/zgcagi/ZGCM-Recurloop-Data)** · [Generate](#generate) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Citation](#citation)
+**[Paper (arXiv:2612.03907)](https://arxiv.org/abs/2612.03907)** · **[HF Paper](https://huggingface.co/papers/2612.03907)** · **[Models on Hugging Face](https://huggingface.co/collections/zgcagi/recurloop)** · **[Training data on Hugging Face](https://huggingface.co/datasets/zgcagi/ZGCM-Recurloop-Data)** · [Generate](#generate) · [Architecture](#architecture) · [Evaluation](#evaluation) · [Citation](#citation)
 
 [![Recurloop downstream performance, score versus estimated pretraining compute, and compute at matched validation loss.](assets/recurloop-results.png)](assets/recurloop-results.png)
 
